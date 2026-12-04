@@ -1,0 +1,37 @@
+package org.example;
+
+/**
+ * Base class for all user roles.
+ */
+public abstract class User {
+
+    private int id;
+    private String username;
+    private String name;
+    private String surname;
+
+    public User(int id, String username, String name, String surname) {
+        this.id = id;
+        this.username = username;
+        this.name = name;
+        this.surname = surname;
+    }
+
+    public int getId() {
+        return id;
+    }
+
+    public String getUsername() {
+        return username;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public String getSurname() {
+        return surname;
+    }
+
+    public abstract String getRole();
+}
