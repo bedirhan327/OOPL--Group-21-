@@ -12,6 +12,8 @@ public class Main {
         InputHelper input = new InputHelper(scanner);
         AuthService auth = new AuthService();
 
+        Animation.startup();
+
         while (true) {
 
             System.out.println(ConsoleColors.CYAN + ConsoleColors.BOLD
@@ -77,9 +79,7 @@ public class Main {
 
                     case 0:
 
-                        System.out.println(ConsoleColors.CYAN
-                                + "Goodbye!" + ConsoleColors.RESET);
-
+                        Animation.shutdown();
                         return;
 
                     default:
