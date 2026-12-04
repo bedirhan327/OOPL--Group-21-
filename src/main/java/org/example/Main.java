@@ -14,10 +14,13 @@ public class Main {
 
         while (true) {
 
-            System.out.println("\n=== E-COMMERCE ===");
+            System.out.println(ConsoleColors.CYAN + ConsoleColors.BOLD
+                    + "\n=== E-COMMERCE ===" + ConsoleColors.RESET);
+
             System.out.println("1. Login");
             System.out.println("2. Register");
             System.out.println("0. Exit");
+
             int choice = input.readInt("Your choice: ");
 
             try {
@@ -35,12 +38,18 @@ public class Main {
                         User user = auth.login(username, password);
 
                         if (user != null) {
-                            System.out.println("Login successful!");
+                            System.out.println(ConsoleColors.GREEN
+                                    + "Login successful!" + ConsoleColors.RESET);
+
                             System.out.println("Welcome, " +
                                     user.getName() + " " + user.getSurname());
+
                             System.out.println("Role: " + user.getRole());
+
                         } else {
-                            System.out.println("Invalid username or password.");
+                            System.out.println(ConsoleColors.RED
+                                    + "Invalid username or password."
+                                    + ConsoleColors.RESET);
                         }
 
                         break;
@@ -53,35 +62,48 @@ public class Main {
                         System.out.print("Password: ");
                         String newPassword = scanner.nextLine();
 
-                        System.out.print("Name: ");
-                        String name = scanner.nextLine();
-
-                        System.out.print("Surname: ");
-                        String surname = scanner.nextLine();
-
+                        String name = input.readString("Name: ");
+                        String surname = input.readString("Surname: ");
                         String email = input.readEmail("Email: ");
 
                         auth.register(newUsername, newPassword,
                                 name, surname, email);
 
-                        System.out.println("Registration successful!");
+                        System.out.println(ConsoleColors.GREEN
+                                + "Registration successful!"
+                                + ConsoleColors.RESET);
 
                         break;
 
-                    case a0:
-                        System.out.println("Goodbye!");
+                    case 0:
+
+                        System.out.println(ConsoleColors.CYAN
+                                + "Goodbye!" + ConsoleColors.RESET);
+
                         return;
 
                     default:
-                        System.out.println("Invalid choice.");
+
+                        System.out.println(ConsoleColors.YELLOW
+                                + "Invalid choice." + ConsoleColors.RESET);
                 }
 
             } catch (SQLIntegrityConstraintViolationException e) {
-                System.out.println("Username or email already exists.");
+
+                System.out.println(ConsoleColors.RED
+                        + "Username or email already exists."
+                        + ConsoleColors.RESET);
+
             } catch (SQLException e) {
-                System.out.println("Database error: " + e.getMessage());
+
+                System.out.println(ConsoleColors.RED
+                        + "Database error: " + e.getMessage()
+                        + ConsoleColors.RESET);
+
             } catch (IllegalArgumentException e) {
-                System.out.println(e.getMessage());
+
+                System.out.println(ConsoleColors.YELLOW
+                        + e.getMessage() + ConsoleColors.RESET);
             }
         }
     }
