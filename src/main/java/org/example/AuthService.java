@@ -1,10 +1,9 @@
 package org.example;
 
 import java.sql.*;
-import org.mindrot.jbcrypt.BCrypt;
 
 /**
- * Handles user authentication.
+ * Handles user authentication and registration.
  */
 public class AuthService {
 
@@ -27,7 +26,7 @@ public class AuthService {
 
                     String hash = rs.getString("password_hash");
 
-                    if (BCrypt.checkpw(password, hash)) {
+                    if (PasswordHasher.verify(password, hash)) {
 
                         int id = rs.getInt("user_id");
                         String name = rs.getString("name");
@@ -51,6 +50,7 @@ public class AuthService {
 
         return null;
     }
+
     /**
      * Registers a new customer.
      */
@@ -71,7 +71,7 @@ public class AuthService {
             throw new IllegalArgumentException("Password is too long.");
         }
 
-        String hash = BCrypt.hashpw(password, BCrypt.gensalt());
+        String hash = PasswordHasher.hash(password);
 
         String sql = "INSERT INTO users " +
                 "(username, password_hash, name, surname, email) " +

@@ -12,6 +12,8 @@ public class Main {
         InputHelper input = new InputHelper(scanner);
         AuthService auth = new AuthService();
 
+        Animation.startup();
+
         while (true) {
 
             System.out.println(ConsoleColors.CYAN + ConsoleColors.BOLD
@@ -39,12 +41,10 @@ public class Main {
 
                         if (user != null) {
                             System.out.println(ConsoleColors.GREEN
-                                    + "Login successful!" + ConsoleColors.RESET);
+                                    + "Login successful!"
+                                    + ConsoleColors.RESET);
 
-                            System.out.println("Welcome, " +
-                                    user.getName() + " " + user.getSurname());
-
-                            System.out.println("Role: " + user.getRole());
+                            MenuRouter.open(user, input);
 
                         } else {
                             System.out.println(ConsoleColors.RED
@@ -77,15 +77,14 @@ public class Main {
 
                     case 0:
 
-                        System.out.println(ConsoleColors.CYAN
-                                + "Goodbye!" + ConsoleColors.RESET);
-
+                        Animation.shutdown();
                         return;
 
                     default:
 
                         System.out.println(ConsoleColors.YELLOW
-                                + "Invalid choice." + ConsoleColors.RESET);
+                                + "Invalid choice."
+                                + ConsoleColors.RESET);
                 }
 
             } catch (SQLIntegrityConstraintViolationException e) {
