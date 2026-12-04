@@ -9,6 +9,7 @@ public class Main {
     public static void main(String[] args) {
 
         Scanner scanner = new Scanner(System.in);
+        InputHelper input = new InputHelper(scanner);
         AuthService auth = new AuthService();
 
         while (true) {
@@ -17,15 +18,13 @@ public class Main {
             System.out.println("1. Login");
             System.out.println("2. Register");
             System.out.println("0. Exit");
-            System.out.print("Your choice: ");
-
-            String choice = scanner.nextLine();
+            int choice = input.readInt("Your choice: ");
 
             try {
 
                 switch (choice) {
 
-                    case "1":
+                    case 1:
 
                         System.out.print("Username: ");
                         String username = scanner.nextLine();
@@ -46,7 +45,7 @@ public class Main {
 
                         break;
 
-                    case "2":
+                    case 2:
 
                         System.out.print("Username: ");
                         String newUsername = scanner.nextLine();
@@ -60,8 +59,7 @@ public class Main {
                         System.out.print("Surname: ");
                         String surname = scanner.nextLine();
 
-                        System.out.print("Email: ");
-                        String email = scanner.nextLine();
+                        String email = input.readEmail("Email: ");
 
                         auth.register(newUsername, newPassword,
                                 name, surname, email);
@@ -70,7 +68,7 @@ public class Main {
 
                         break;
 
-                    case "0":
+                    case a0:
                         System.out.println("Goodbye!");
                         return;
 
