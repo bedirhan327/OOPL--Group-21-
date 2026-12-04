@@ -1,0 +1,121 @@
+package org.example;
+
+import java.sql.SQLException;
+import java.util.List;
+import java.util.Scanner;
+
+/**
+ * Allows users to browse, search and sort products.
+ */
+public class ProductMenu {
+
+    private final ProductDAO dao = new ProductDAO();
+
+    public void show(Scanner scanner) {
+
+        while (true) {
+
+            System.out.println(ConsoleColors.CYAN +
+                    "\n=== PRODUCTS ===" + ConsoleColors.RESET);
+
+            System.out.println("1. List all products");
+            System.out.println("2. Search products");
+            System.out.println("3. Sort products");
+            System.out.println("0. Back");
+
+            System.out.print("Your choice: ");
+            String choice = scanner.nextLine().trim();
+
+            try {
+                switch (choice) {
+                    case "1":
+                        displayProducts(dao.getAllProducts());
+                        break;
+
+                    case "2":
+                        System.out.print("Product name: ");
+                        String keyword = scanner.nextLine();
+                        displayProducts(
+                                dao.searchProducts(keyword, "name", true));
+                        break;
+
+                    case "3":
+                        sortProducts(scanner);
+                        break;
+
+                    case "0":
+                        return;
+
+                    default:
+                        System.out.println("Invalid choice.");
+                }
+
+            } catch (SQLException e) {
+                System.out.println("Database error: " + e.getMessage());
+            }
+        }
+    }
+
+    private void sortProducts(Scanner scanner) throws SQLException {
+
+        System.out.println("1. Name");
+        System.out.println("2. Price");
+        System.out.println("3. Rating");
+        System.out.println("4. Stock");
+
+        System.out.print("Sort by: ");
+        String choice = scanner.nextLine().trim();
+
+        String sortBy = switch (choice) {
+            case "1" -> "name";
+            case "2" -> "price";
+            case "3" -> "rating";
+            case "4" -> "stock";
+            default -> "";
+        };
+
+        if (sortBy.isEmpty()) {
+            System.out.println("Invalid choice.");
+            return;
+        }
+
+        System.out.println("1. Ascending");
+        System.out.println("2. Descending");
+
+        System.out.print("Your choice: ");
+        String direction = scanner.nextLine().trim();
+
+        if (!direction.equals("1") && !direction.equals("2")) {
+            System.out.println("Invalid choice.");
+            return;
+        }
+
+        boolean ascending = direction.equals("1");
+
+        displayProducts(dao.searchProducts("", sortBy, ascending));
+    }
+
+    public void displayProducts(List<Product> products) {
+
+        if (products.isEmpty()) {
+            System.out.println("No products found.");
+            return;
+        }
+
+        for (Product product : products) {
+
+            System.out.println("------------------------------");
+            System.out.println("ID: " + product.getProductId());
+            System.out.println("Name: " + product.getName());
+            System.out.println("Category: " + product.getCategory());
+            System.out.println("Price: " + product.getPrice() + " TL");
+            System.out.println("VAT: " + product.getVatRate() + "%");
+            System.out.println("Condition: " + product.getCondition());
+            System.out.println("Rating: " + product.getRating());
+            System.out.println("Stock: " + product.getStockQuantity());
+        }
+
+        System.out.println("------------------------------");
+        System.out.println("Total products: " + products.size());
+    }
+}
