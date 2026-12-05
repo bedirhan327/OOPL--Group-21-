@@ -9,6 +9,8 @@ import java.util.List;
 public class CartMenu {
 
     private final CartDAO cartDAO = new CartDAO();
+    private final CouponDAO couponDAO = new CouponDAO();
+    private final CheckoutService checkoutService = new CheckoutService();
 
     public void show(User user, InputHelper input) {
 
@@ -22,6 +24,7 @@ public class CartMenu {
             System.out.println("3. Change quantity");
             System.out.println("4. Remove product from cart");
             System.out.println("5. Clear cart");
+            System.out.println("6. Checkout");
             System.out.println("0. Back");
 
             int choice = input.readInt("Your choice: ");
@@ -49,6 +52,10 @@ public class CartMenu {
                             cartDAO.clearCart(user.getId());
                             printSuccess("Cart cleared.");
                         }
+                        break;
+
+                    case 6:
+                        checkout(user.getId(), input);
                         break;
 
                     case 0:
@@ -104,6 +111,69 @@ public class CartMenu {
                 + shipping.getFreeShippingThreshold() + " TL and above)");
 
         return items;
+    }
+
+    /**
+     * Shows the cart, optionally applies a coupon and completes the order.
+     */
+    private void checkout(int userId, InputHelper input) throws SQLException {
+
+        List<CartItem> items = viewCart(userId);
+
+        if (items.isEmpty()) {
+            return;
+        }
+
+        Coupon coupon = null;
+        List<Coupon> coupons = couponDAO.getAvailableCoupons(userId);
+
+        if (!coupons.isEmpty()) {
+
+            System.out.println("\nYour coupons:");
+            for (Coupon c : coupons) {
+                System.out.println("- " + c);
+            }
+
+            if (input.readYesNo("Do you want to use a coupon?")) {
+                String code = input.readString("Coupon code: ").toUpperCase();
+                coupon = couponDAO.findUsableCoupon(userId, code);
+
+                if (coupon == null) {
+                    printError("Invalid coupon code. Continuing without a coupon.");
+                }
+            }
+        }
+
+        CartSummary summary;
+        try {
+            summary = new CartSummary(items, coupon, ShippingPolicy.load());
+        } catch (IllegalArgumentException e) {
+            printError(e.getMessage() + " Continuing without a coupon.");
+            coupon = null;
+            summary = new CartSummary(items, null, ShippingPolicy.load());
+        }
+
+        System.out.println(ConsoleColors.CYAN + "\n=== ORDER SUMMARY ==="
+                + ConsoleColors.RESET);
+        summary.print();
+        System.out.println("Payment method: Cash on Delivery (COD)");
+
+        if (!input.readYesNo("Confirm the order?")) {
+            System.out.println("Checkout cancelled.");
+            return;
+        }
+
+        try {
+            int orderId = checkoutService.checkout(userId, coupon);
+
+            printSuccess("Order #" + orderId + " completed and delivered!");
+            System.out.println(ConsoleColors.YELLOW
+                    + "You earned 1 spin on the coupon wheel!"
+                    + ConsoleColors.RESET);
+
+        } catch (CheckoutException e) {
+            printError("Order could not be completed: " + e.getMessage());
+        }
     }
 
     private void addProduct(int userId, InputHelper input)
