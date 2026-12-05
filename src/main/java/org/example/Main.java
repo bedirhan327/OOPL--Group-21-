@@ -44,7 +44,7 @@ public class Main {
                                     + "Login successful!"
                                     + ConsoleColors.RESET);
 
-                            MenuRouter.open(user, input);
+                            MenuRouter.open(user, input, scanner);
 
                         } else {
                             System.out.println(ConsoleColors.RED
