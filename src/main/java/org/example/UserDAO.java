@@ -100,6 +100,10 @@ public class UserDAO {
             throw new IllegalArgumentException("This field cannot be updated.");
         }
 
+        if (newValue != null && !field.equals("password_hash")) {
+            newValue = newValue.trim();
+        }
+
         boolean optional = field.equals("phone") || field.equals("address");
 
         if (!optional && (newValue == null || newValue.isBlank())) {
@@ -113,17 +117,41 @@ public class UserDAO {
 
         String sql = "UPDATE users SET " + field + " = ? WHERE user_id = ?";
 
-        try (Connection conn = DatabaseConnection.connect();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
+        try (Connection conn = DatabaseConnection.connect()) {
 
-            if (optional && (newValue == null || newValue.isBlank())) {
-                stmt.setNull(1, java.sql.Types.VARCHAR);
-            } else {
-                stmt.setString(1, newValue);
+            if (field.equals("email")) {
+                requireEmailFree(conn, userId, newValue);
             }
 
+            try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+                if (optional && (newValue == null || newValue.isBlank())) {
+                    stmt.setNull(1, java.sql.Types.VARCHAR);
+                } else {
+                    stmt.setString(1, newValue);
+                }
+
+                stmt.setInt(2, userId);
+                requireOneRow(stmt.executeUpdate());
+            }
+        }
+    }
+
+    private void requireEmailFree(Connection conn, int userId, String email)
+            throws SQLException {
+
+        String sql = "SELECT 1 FROM users WHERE email = ? AND user_id <> ?";
+
+        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setString(1, email);
             stmt.setInt(2, userId);
-            requireOneRow(stmt.executeUpdate());
+
+            try (ResultSet rs = stmt.executeQuery()) {
+                if (rs.next()) {
+                    throw new IllegalArgumentException(
+                            "This email is already in use.");
+                }
+            }
         }
     }
 

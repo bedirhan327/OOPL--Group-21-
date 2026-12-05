@@ -1,0 +1,50 @@
+package org.example;
+
+/**
+ * Menu skeleton for the SELLER role.
+ * Product management is added by another module.
+ */
+public class SellerMenu {
+
+    private final User user;
+    private final InputHelper input;
+
+    /**
+     * @param user  the logged-in seller
+     * @param input shared console input helper
+     */
+    public SellerMenu(User user, InputHelper input) {
+        this.user = user;
+        this.input = input;
+    }
+
+    /** Shows the menu until the user logs out. */
+    public void show() {
+        while (true) {
+
+            System.out.println(ConsoleColors.CYAN + ConsoleColors.BOLD
+                    + "\n=== SELLER MENU ===" + ConsoleColors.RESET);
+            System.out.println("Welcome, " + user.getName()
+                    + " " + user.getSurname());
+
+            System.out.println("1. Account settings");
+            System.out.println("2. My products (coming soon)");
+            System.out.println("0. Logout");
+
+            int choice = input.readInt("Your choice: ");
+
+            switch (choice) {
+                case 1:
+                    System.out.println("Account settings: not implemented yet.");
+                    break;
+                case 2:
+                    System.out.println("Coming soon.");
+                    break;
+                case 0:
+                    return;
+                default:
+                    System.out.println("Invalid choice.");
+            }
+        }
+    }
+}
