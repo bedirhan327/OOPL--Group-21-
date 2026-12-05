@@ -35,9 +35,12 @@ public class MenuRouter {
         ProductMenu productMenu = new ProductMenu();
         SellerProductMenu sellerMenu = new SellerProductMenu();
         SellerSales sales = new SellerSales();
+        CartMenu cartMenu = new CartMenu();
+        PurchaseHistory history = new PurchaseHistory();
+        CouponWheel couponWheel = new CouponWheel();
+        RatingMenu ratingMenu = new RatingMenu();
 
         boolean isSeller = user.getRole().equals("SELLER");
-        boolean isCustomer = user.getRole().equals("CUSTOMER");
 
         while (true) {
 
@@ -47,14 +50,17 @@ public class MenuRouter {
             System.out.println("Welcome, " + user.getName()
                     + " " + user.getSurname());
 
-            if (isCustomer || isSeller) {
-                System.out.println("1. Browse products");
-            }
+            // Customer operations (Sellers and Admins have them too)
+            System.out.println("1. Browse products");
+            System.out.println("2. My cart / checkout");
+            System.out.println("3. Purchase history");
+            System.out.println("4. Coupons (wheel of fortune)");
+            System.out.println("5. Rate purchased products");
 
             if (isSeller) {
-                System.out.println("2. Manage my products");
-                System.out.println("3. Sales history");
-                System.out.println("4. Sales statistics");
+                System.out.println("6. Manage my products");
+                System.out.println("7. Sales history");
+                System.out.println("8. Sales statistics");
             }
 
             System.out.println("0. Logout");
@@ -65,16 +71,28 @@ public class MenuRouter {
                 return;
             }
 
-            if (choice == 1 && (isCustomer || isSeller)) {
+            if (choice == 1) {
                 productMenu.show(scanner);
 
-            } else if (choice == 2 && isSeller) {
+            } else if (choice == 2) {
+                cartMenu.show(user, input);
+
+            } else if (choice == 3) {
+                history.show(user.getId());
+
+            } else if (choice == 4) {
+                couponWheel.show(user, input);
+
+            } else if (choice == 5) {
+                ratingMenu.show(user, input, scanner);
+
+            } else if (choice == 6 && isSeller) {
                 sellerMenu.show(scanner, user.getId());
 
-            } else if (choice == 3 && isSeller) {
+            } else if (choice == 7 && isSeller) {
                 sales.showSalesHistory(user.getId());
 
-            } else if (choice == 4 && isSeller) {
+            } else if (choice == 8 && isSeller) {
                 sales.showStatistics(user.getId());
 
             } else {
