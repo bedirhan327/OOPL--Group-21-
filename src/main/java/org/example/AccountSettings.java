@@ -29,13 +29,22 @@ public class AccountSettings {
     /** Shows account fields until the user returns. */
     public void show() {
         while (true) {
+            UserDAO.UserData current;
+            try {
+                current = loadCurrent();
+            } catch (IllegalStateException e) {
+                System.out.println(ConsoleColors.RED + e.getMessage()
+                        + ConsoleColors.RESET);
+                return;
+            }
+
             System.out.println("\n=== ACCOUNT SETTINGS ===");
-            System.out.println("1. Name");
-            System.out.println("2. Surname");
-            System.out.println("3. Email");
-            System.out.println("4. Phone");
-            System.out.println("5. Address");
-            System.out.println("6. Password");
+            System.out.println("1. Name     [" + show(current.getName()) + "]");
+            System.out.println("2. Surname  [" + show(current.getSurname()) + "]");
+            System.out.println("3. Email    [" + show(current.getEmail()) + "]");
+            System.out.println("4. Phone    [" + show(current.getPhone()) + "]");
+            System.out.println("5. Address  [" + show(current.getAddress()) + "]");
+            System.out.println("6. Password [********]");
             System.out.println("0. Back");
 
             int choice = input.readInt("Your choice: ");
@@ -47,19 +56,19 @@ public class AccountSettings {
             try {
                 switch (choice) {
                     case 1:
-                        update("name", input.readString("New name: "));
+                        update("name", input.readString("New name (current: " + show(current.getName()) + "): "));
                         break;
                     case 2:
-                        update("surname", input.readString("New surname: "));
+                        update("surname", input.readString("New surname (current: " + show(current.getSurname()) + "): "));
                         break;
                     case 3:
-                        update("email", input.readEmail("New email: "));
+                        update("email", input.readEmail("New email (current: " + show(current.getEmail()) + "): "));
                         break;
                     case 4:
-                        updateOptional("phone", "New phone (empty to clear): ");
+                        updateOptional("phone", "New phone (current: " + show(current.getPhone()) + ", empty to clear): ");
                         break;
                     case 5:
-                        updateOptional("address", "New address (empty to clear): ");
+                        updateOptional("address", "New address (current: " + show(current.getAddress()) + ", empty to clear): ");
                         break;
                     case 6:
                         updatePassword();
@@ -73,6 +82,35 @@ public class AccountSettings {
                         + ConsoleColors.RESET);
             }
         }
+    }
+
+    /**
+     * Reads the current account data from the database.
+     *
+     * @return the current user data
+     * @throws IllegalStateException if the data cannot be read
+     */
+    private UserDAO.UserData loadCurrent() {
+        try {
+            UserDAO.UserData data = userDAO.findById(user.getId());
+            if (data != null) {
+                return data;
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException(
+                    "Could not load account: " + e.getMessage(), e);
+        }
+        throw new IllegalStateException("User not found.");
+    }
+
+    /**
+     * Formats a value for display; empty values are shown as "-".
+     *
+     * @param value the value to show
+     * @return the value, or "-" when it is null or blank
+     */
+    private static String show(String value) {
+        return value == null || value.isBlank() ? "-" : value;
     }
 
     private void update(String field, String newValue) throws SQLException {
