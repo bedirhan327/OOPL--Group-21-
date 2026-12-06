@@ -1,64 +1,52 @@
 package org.example;
 
+import java.sql.SQLException;
+import java.util.Scanner;
+
 /**
  * Routes users to their menus according to their roles.
  */
 public class MenuRouter {
 
     /**
-     * Opens the menu based on the user's role.
+     * Opens the menu based on the user's role. One undo history is
+     * shared by all menus of this login session.
      *
-     * @param user the logged-in user
-     * @param input the input helper
+     * @param user    the logged-in user
+     * @param input   the input helper
+     * @param scanner the shared scanner
      */
-    public static void open(User user, InputHelper input) {
+    public static void open(User user, InputHelper input, Scanner scanner) {
+        UndoManager undoManager = new UndoManager(user, input);
 
         switch (user.getRole()) {
 
             case "CUSTOMER":
-                showPreview(user, input, "CUSTOMER MENU");
+                new CustomerMenu(user, input, scanner, undoManager).show();
                 break;
 
             case "SELLER":
-                showPreview(user, input, "SELLER MENU");
+                try {
+                    UserDAO.UserData data = new UserDAO().findById(user.getId());
+                    if (data != null
+                            && "APPROVED".equals(data.getSellerStatus())) {
+                        new SellerMenu(user, input, scanner, undoManager).show();
+                    } else {
+                        System.out.println(
+                                "Seller access is available only after approval.");
+                    }
+                } catch (SQLException e) {
+                    System.out.println("Could not verify seller status: "
+                            + e.getMessage());
+                }
                 break;
 
             case "ADMIN":
-                showPreview(user, input, "ADMIN MENU");
+                new AdminMenu(user, input, scanner, undoManager).show();
                 break;
 
             default:
                 System.out.println("Unknown user role.");
-        }
-    }
-
-    /**
-     * Displays the menu preview and handles logout.
-     *
-     * @param user the logged-in user
-     * @param input the input helper
-     * @param title the menu title
-     */
-    private static void showPreview(User user, InputHelper input,
-                                    String title) {
-
-        while (true) {
-
-            System.out.println(ConsoleColors.CYAN + ConsoleColors.BOLD
-                    + "\n=== " + title + " ===" + ConsoleColors.RESET);
-
-            System.out.println("Welcome, " + user.getName()
-                    + " " + user.getSurname());
-
-            System.out.println("0. Logout");
-
-            int choice = input.readInt("Your choice: ");
-
-            if (choice == 0) {
-                return;
-            }
-
-            System.out.println("Invalid choice.");
         }
     }
 }
