@@ -4,8 +4,16 @@ import java.util.Scanner;
 import java.sql.SQLException;
 import java.sql.SQLIntegrityConstraintViolationException;
 
+/**
+ * Main class of the e-commerce application.
+ */
 public class Main {
 
+    /**
+     * Starts the application and handles the main menu.
+     *
+     * @param args command-line arguments
+     */
     public static void main(String[] args) {
 
         Scanner scanner = new Scanner(System.in);

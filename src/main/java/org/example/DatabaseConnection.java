@@ -4,6 +4,9 @@ import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
 
+/**
+ * Manages the connection to the MySQL database.
+ */
 public class DatabaseConnection {
 
     private static final String URL =
@@ -12,6 +15,12 @@ public class DatabaseConnection {
     private static final String USER = "myuser";
     private static final String PASSWORD = "1234";
 
+    /**
+     * Connects to the MySQL database.
+     *
+     * @return database connection
+     * @throws SQLException if the connection fails
+     */
     public static Connection connect() throws SQLException {
         return DriverManager.getConnection(URL, USER, PASSWORD);
     }
