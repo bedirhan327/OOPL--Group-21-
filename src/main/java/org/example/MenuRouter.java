@@ -1,5 +1,6 @@
 package org.example;
 
+import java.sql.SQLException;
 import java.util.Scanner;
 
 /**
@@ -7,97 +8,45 @@ import java.util.Scanner;
  */
 public class MenuRouter {
 
-    public static void open(User user, InputHelper input,
-                            Scanner scanner) {
+    /**
+     * Opens the menu based on the user's role. One undo history is
+     * shared by all menus of this login session.
+     *
+     * @param user    the logged-in user
+     * @param input   the input helper
+     * @param scanner the shared scanner
+     */
+    public static void open(User user, InputHelper input, Scanner scanner) {
+        UndoManager undoManager = new UndoManager(user, input);
 
         switch (user.getRole()) {
 
             case "CUSTOMER":
-                showMenu(user, input, scanner, "CUSTOMER MENU");
+                new CustomerMenu(user, input, scanner, undoManager).show();
                 break;
 
             case "SELLER":
-                showMenu(user, input, scanner, "SELLER MENU");
+                try {
+                    UserDAO.UserData data = new UserDAO().findById(user.getId());
+                    if (data != null
+                            && "APPROVED".equals(data.getSellerStatus())) {
+                        new SellerMenu(user, input, scanner, undoManager).show();
+                    } else {
+                        System.out.println(
+                                "Seller access is available only after approval.");
+                    }
+                } catch (SQLException e) {
+                    System.out.println("Could not verify seller status: "
+                            + e.getMessage());
+                }
                 break;
 
             case "ADMIN":
-                showMenu(user, input, scanner, "ADMIN MENU");
+                new AdminMenu(user, input, scanner, undoManager).show();
                 break;
 
             default:
                 System.out.println("Unknown user role.");
-        }
-    }
-
-    private static void showMenu(User user, InputHelper input,
-                                 Scanner scanner, String title) {
-
-        ProductMenu productMenu = new ProductMenu();
-        SellerProductMenu sellerMenu = new SellerProductMenu();
-        SellerSales sales = new SellerSales();
-        CartMenu cartMenu = new CartMenu();
-        PurchaseHistory history = new PurchaseHistory();
-        CouponWheel couponWheel = new CouponWheel();
-        RatingMenu ratingMenu = new RatingMenu();
-
-        boolean isSeller = user.getRole().equals("SELLER");
-
-        while (true) {
-
-            System.out.println(ConsoleColors.CYAN + ConsoleColors.BOLD
-                    + "\n=== " + title + " ===" + ConsoleColors.RESET);
-
-            System.out.println("Welcome, " + user.getName()
-                    + " " + user.getSurname());
-
-            // Customer operations (Sellers and Admins have them too)
-            System.out.println("1. Browse products");
-            System.out.println("2. My cart / checkout");
-            System.out.println("3. Purchase history");
-            System.out.println("4. Coupons (wheel of fortune)");
-            System.out.println("5. Rate purchased products");
-
-            if (isSeller) {
-                System.out.println("6. Manage my products");
-                System.out.println("7. Sales history");
-                System.out.println("8. Sales statistics");
-            }
-
-            System.out.println("0. Logout");
-
-            int choice = input.readInt("Your choice: ");
-
-            if (choice == 0) {
-                return;
-            }
-
-            if (choice == 1) {
-                productMenu.show(scanner);
-
-            } else if (choice == 2) {
-                cartMenu.show(user, input);
-
-            } else if (choice == 3) {
-                history.show(user.getId());
-
-            } else if (choice == 4) {
-                couponWheel.show(user, input);
-
-            } else if (choice == 5) {
-                ratingMenu.show(user, input, scanner);
-
-            } else if (choice == 6 && isSeller) {
-                sellerMenu.show(scanner, user.getId());
-
-            } else if (choice == 7 && isSeller) {
-                sales.showSalesHistory(user.getId());
-
-            } else if (choice == 8 && isSeller) {
-                sales.showStatistics(user.getId());
-
-            } else {
-                System.out.println("Invalid choice.");
-            }
         }
     }
 }
