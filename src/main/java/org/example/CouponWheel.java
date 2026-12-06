@@ -139,11 +139,10 @@ public class CouponWheel {
             return;
         }
 
-        animate(prize);
+        animate(prize, coupon.getCode());
 
-        System.out.println(ConsoleColors.GREEN + ConsoleColors.BOLD
-                + "You won: " + coupon + ConsoleColors.RESET);
-        System.out.println("Use this code at checkout.");
+        System.out.println("Use this code at checkout. "
+                + "You can see it again under \"My coupons\".");
     }
 
     /**
@@ -281,11 +280,13 @@ public class CouponWheel {
     }
 
     /**
-     * Shows the wheel turning and stopping on the prize.
+     * Plays the wheel animation: the highlight runs over all prizes,
+     * slows down, stops on the won prize, blinks and shows a ticket.
      *
-     * @param prize the prize won on the wheel
+     * @param prize the prize that was won
+     * @param code the code of the new coupon
      */
-    private void animate(Prize prize) {
+    private void animate(Prize prize, String code) {
 
         int target = 0;
         for (int i = 0; i < PRIZES.length; i++) {
@@ -294,24 +295,114 @@ public class CouponWheel {
             }
         }
 
-        // Two full turns, then stop on the prize.
-        int steps = PRIZES.length * 2 + target;
+        System.out.println();
+        System.out.println(ConsoleColors.PURPLE + ConsoleColors.BOLD
+                + "  *  *  *   WHEEL OF FORTUNE   *  *  *"
+                + ConsoleColors.RESET);
+        System.out.println(ConsoleColors.PURPLE
+                + "  The wheel is spinning..." + ConsoleColors.RESET);
 
-        System.out.print(ConsoleColors.PURPLE + "Spinning: ");
+        // Three full turns, then stop on the prize. The delay grows,
+        // so the wheel starts fast and slows down like a real wheel.
+        int steps = PRIZES.length * 3 + target;
 
         for (int i = 0; i <= steps; i++) {
-            String label = PRIZES[i % PRIZES.length].label();
-            System.out.print("\rSpinning: [ " + label + " ]      ");
+            System.out.print("\r" + wheelLine(i % PRIZES.length, true));
             System.out.flush();
+            pause(30 + (long) i * i / 2);
+        }
 
-            try {
-                Thread.sleep(60 + i * 12L);
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-                break;
+        // Blink the winning slot three times.
+        for (int i = 0; i < 3; i++) {
+            pause(250);
+            System.out.print("\r" + wheelLine(target, false));
+            System.out.flush();
+            pause(250);
+            System.out.print("\r" + wheelLine(target, true));
+            System.out.flush();
+        }
+
+        System.out.println();
+        System.out.println();
+        printTicket(prize, code);
+    }
+
+    /**
+     * Builds one line of the wheel with the given slot highlighted.
+     *
+     * @param highlight index of the highlighted prize
+     * @param on false to draw the highlighted slot hidden (for blinking)
+     * @return the line to print
+     */
+    private String wheelLine(int highlight, boolean on) {
+
+        StringBuilder line = new StringBuilder("  ");
+
+        for (int i = 0; i < PRIZES.length; i++) {
+            String label = String.format("%-6s", PRIZES[i].label());
+
+            if (i == highlight) {
+                line.append(on
+                        ? ConsoleColors.YELLOW + ConsoleColors.BOLD
+                          + ">>" + label + "<<" + ConsoleColors.RESET
+                        : "  " + " ".repeat(label.length()) + "  ");
+            } else {
+                line.append(ConsoleColors.CYAN + " [" + label + "] "
+                        + ConsoleColors.RESET);
             }
         }
 
-        System.out.println(ConsoleColors.RESET);
+        return line.toString();
+    }
+
+    /**
+     * Prints the won coupon inside a ticket frame.
+     *
+     * @param prize the prize that was won
+     * @param code the coupon code
+     */
+    private void printTicket(Prize prize, String code) {
+
+        String min = prize.minCart().signum() == 0
+                ? "no minimum"
+                : "min. cart " + prize.minCart().stripTrailingZeros()
+                  .toPlainString() + " TL";
+
+        String[] lines = {
+                "  YOU WON " + prize.label() + " OFF!",
+                "  Code : " + code,
+                "  Rule : " + min,
+                "  Valid: " + VALID_DAYS + " days"
+        };
+
+        int width = 0;
+        for (String l : lines) {
+            width = Math.max(width, l.length());
+        }
+        width += 2;
+
+        String border = "+" + "-".repeat(width) + "+";
+
+        System.out.println(ConsoleColors.GREEN + ConsoleColors.BOLD
+                + "  *   .   *   .   *   .   *   .   *" + ConsoleColors.RESET);
+        System.out.println(ConsoleColors.GREEN + border);
+        for (String l : lines) {
+            System.out.println("|" + String.format("%-" + width + "s", l) + "|");
+            pause(120);
+        }
+        System.out.println(border + ConsoleColors.RESET);
+    }
+
+    /**
+     * Waits for the given time; used by the animation.
+     *
+     * @param millis time to wait in milliseconds
+     */
+    private static void pause(long millis) {
+        try {
+            Thread.sleep(millis);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
     }
 }
