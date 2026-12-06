@@ -46,7 +46,7 @@ public class SellerMenu {
 
             switch (choice) {
                 case 1:
-                    System.out.println("Account settings: not implemented yet.");
+                    new AccountSettings(user, input, undoManager).show();
                     break;
                 case 2:
                     System.out.println("Coming soon.");

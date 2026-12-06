@@ -18,4 +18,19 @@ public interface Command {
 
     /** @return an optional description for the action_log row */
     String getDescription();
+
+    /** @return target_table value in action_log */
+    String getTargetTable();
+
+    /** @return target_id value in action_log */
+    int getTargetId();
+
+    /** @return profile field name, or null for non-profile actions */
+    String getFieldName();
+
+    /** @return value before the change */
+    String getOldValue();
+
+    /** @return value after the change */
+    String getNewValue();
 }

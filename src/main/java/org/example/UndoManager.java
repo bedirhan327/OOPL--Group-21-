@@ -67,8 +67,9 @@ public class UndoManager {
 
     private int insertActionLog(Command command) throws SQLException {
         String sql = "INSERT INTO action_log "
-                + "(user_id, action_type, description, is_undone) "
-                + "VALUES (?, ?, ?, FALSE)";
+                + "(user_id, action_type, target_table, target_id, "
+                + "field_name, old_value, new_value, is_undone) "
+                + "VALUES (?, ?, ?, ?, ?, ?, ?, FALSE)";
 
         try (Connection conn = DatabaseConnection.connect();
              PreparedStatement stmt = conn.prepareStatement(
@@ -76,7 +77,11 @@ public class UndoManager {
 
             stmt.setInt(1, userId);
             stmt.setString(2, command.getActionType());
-            stmt.setString(3, command.getDescription());
+            stmt.setString(3, command.getTargetTable());
+            stmt.setInt(4, command.getTargetId());
+            stmt.setString(5, command.getFieldName());
+            stmt.setString(6, command.getOldValue());
+            stmt.setString(7, command.getNewValue());
             stmt.executeUpdate();
 
             try (ResultSet keys = stmt.getGeneratedKeys()) {
@@ -91,7 +96,8 @@ public class UndoManager {
 
     private void markActionUndone(int logId) throws SQLException {
         String sql = "UPDATE action_log SET is_undone = TRUE "
-                + "WHERE log_id = ? AND user_id = ?";
+                + ", undone_at = NOW() "
+                + "WHERE action_id = ? AND user_id = ?";
 
         try (Connection conn = DatabaseConnection.connect();
              PreparedStatement stmt = conn.prepareStatement(sql)) {

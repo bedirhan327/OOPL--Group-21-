@@ -1,5 +1,7 @@
 package org.example;
 
+import java.sql.SQLException;
+
 /**
  * Routes users to their menus according to their roles.
  */
@@ -15,7 +17,18 @@ public class MenuRouter {
                 break;
 
             case "SELLER":
-                new SellerMenu(user, input, undoManager).show();
+                try {
+                    UserDAO.UserData data = new UserDAO().findById(user.getId());
+                    if (data != null
+                            && "APPROVED".equals(data.getSellerStatus())) {
+                        new SellerMenu(user, input, undoManager).show();
+                    } else {
+                        System.out.println(
+                                "Seller access is available only after approval.");
+                    }
+                } catch (SQLException e) {
+                    System.out.println("Could not verify seller status.");
+                }
                 break;
 
             case "ADMIN":

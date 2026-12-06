@@ -1,5 +1,7 @@
 package org.example;
 
+import java.sql.SQLException;
+
 /**
  * Menu skeleton for the CUSTOMER role.
  * Account settings and the seller application are wired in later steps.
@@ -48,10 +50,10 @@ public class CustomerMenu {
 
             switch (choice) {
                 case 1:
-                    System.out.println("Account settings: not implemented yet.");
+                    new AccountSettings(user, input, undoManager).show();
                     break;
                 case 2:
-                    System.out.println("Seller application: not implemented yet.");
+                    applyForSeller();
                     break;
                 case 3:
                 case 4:
@@ -62,6 +64,24 @@ public class CustomerMenu {
                 default:
                     System.out.println("Invalid choice.");
             }
+        }
+    }
+
+    private void applyForSeller() {
+        String storeName = input.readString("Store name: ");
+        String reason = input.readOptionalString("Reason: ");
+
+        try {
+            boolean submitted = new SellerApplicationDAO().submit(
+                    user.getId(), storeName, reason);
+
+            if (submitted) {
+                System.out.println("Seller application submitted.");
+            }
+        } catch (SQLException | IllegalArgumentException e) {
+            System.out.println(ConsoleColors.RED
+                    + "Application failed: " + e.getMessage()
+                    + ConsoleColors.RESET);
         }
     }
 }

@@ -65,4 +65,10 @@ public class InputHelper {
             System.out.println("Please enter y or n.");
         }
     }
+
+    public String readOptionalString(String message) {
+        System.out.print(message);
+        String input = scanner.nextLine().trim();
+        return input.isEmpty() ? null : input;
+    }
 }
