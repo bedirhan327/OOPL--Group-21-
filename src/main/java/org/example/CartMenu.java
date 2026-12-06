@@ -218,6 +218,22 @@ public class CartMenu {
             throws SQLException {
 
         int productId = input.readInt("Product ID: ");
+
+        CartItem current = null;
+        for (CartItem item : cartDAO.getCartItems(userId)) {
+            if (item.getProductId() == productId) {
+                current = item;
+            }
+        }
+
+        if (current == null) {
+            printError("This product is not in your cart.");
+            return;
+        }
+
+        System.out.println("Current quantity of " + current.getProductName()
+                + ": " + current.getQuantity()
+                + " (in stock: " + current.getStockQuantity() + ")");
         int quantity = input.readInt("New quantity: ");
 
         if (cartDAO.updateQuantity(userId, productId, quantity)) {
