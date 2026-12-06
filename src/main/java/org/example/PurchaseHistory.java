@@ -7,6 +7,11 @@ import java.sql.*;
  */
 public class PurchaseHistory {
 
+    /**
+     * Shows the menu.
+     *
+     * @param userId id of the user (users.user_id)
+     */
     public void show(int userId) {
 
         // LEFT JOIN: orders without a coupon must also be listed.

@@ -12,6 +12,12 @@ public class CartMenu {
     private final CouponDAO couponDAO = new CouponDAO();
     private final CheckoutService checkoutService = new CheckoutService();
 
+    /**
+     * Shows the menu.
+     *
+     * @param user the logged-in user
+     * @param input shared console input helper
+     */
     public void show(User user, InputHelper input) {
 
         while (true) {
@@ -76,6 +82,10 @@ public class CartMenu {
 
     /**
      * Prints the cart and returns its items.
+     *
+     * @param userId id of the user (users.user_id)
+     * @return the items in the cart
+     * @throws SQLException when a database operation fails
      */
     public List<CartItem> viewCart(int userId) throws SQLException {
 
@@ -115,6 +125,10 @@ public class CartMenu {
 
     /**
      * Shows the cart, optionally applies a coupon and completes the order.
+     *
+     * @param userId id of the user (users.user_id)
+     * @param input shared console input helper
+     * @throws SQLException when a database operation fails
      */
     private void checkout(int userId, InputHelper input) throws SQLException {
 
@@ -176,6 +190,13 @@ public class CartMenu {
         }
     }
 
+    /**
+     * Asks for a product id and quantity and adds it to the cart.
+     *
+     * @param userId id of the user (users.user_id)
+     * @param input shared console input helper
+     * @throws SQLException when a database operation fails
+     */
     private void addProduct(int userId, InputHelper input)
             throws SQLException {
 
@@ -186,6 +207,13 @@ public class CartMenu {
         printSuccess("Product added to cart.");
     }
 
+    /**
+     * Asks for a product id and a new quantity.
+     *
+     * @param userId id of the user (users.user_id)
+     * @param input shared console input helper
+     * @throws SQLException when a database operation fails
+     */
     private void changeQuantity(int userId, InputHelper input)
             throws SQLException {
 
@@ -199,6 +227,13 @@ public class CartMenu {
         }
     }
 
+    /**
+     * Asks for a product id and removes it from the cart.
+     *
+     * @param userId id of the user (users.user_id)
+     * @param input shared console input helper
+     * @throws SQLException when a database operation fails
+     */
     private void removeProduct(int userId, InputHelper input)
             throws SQLException {
 
@@ -211,10 +246,20 @@ public class CartMenu {
         }
     }
 
+    /**
+     * Prints a message in green.
+     *
+     * @param message text to print
+     */
     private void printSuccess(String message) {
         System.out.println(ConsoleColors.GREEN + message + ConsoleColors.RESET);
     }
 
+    /**
+     * Prints a message in red.
+     *
+     * @param message text to print
+     */
     private void printError(String message) {
         System.out.println(ConsoleColors.RED + message + ConsoleColors.RESET);
     }

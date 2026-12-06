@@ -20,6 +20,10 @@ public class CouponWheel {
 
     /**
      * One slice of the wheel.
+     *
+     * @param type    PERCENTAGE or FIXED
+     * @param value   discount value (percent or TL)
+     * @param minCart minimum cart total needed to use the coupon
      */
     private record Prize(String type, BigDecimal value, BigDecimal minCart) {
 
@@ -42,6 +46,12 @@ public class CouponWheel {
     private final SecureRandom random = new SecureRandom();
     private final CouponDAO couponDAO = new CouponDAO();
 
+    /**
+     * Shows the menu.
+     *
+     * @param user the logged-in user
+     * @param input shared console input helper
+     */
     public void show(User user, InputHelper input) {
 
         while (true) {
@@ -79,6 +89,13 @@ public class CouponWheel {
         }
     }
 
+    /**
+     * Returns how many wheel spins the user has.
+     *
+     * @param userId id of the user (users.user_id)
+     * @return number of spins
+     * @throws SQLException when a database operation fails
+     */
     public int getRemainingSpins(int userId) throws SQLException {
 
         String sql = "SELECT coupon_spins FROM users WHERE user_id = ?";
@@ -94,6 +111,12 @@ public class CouponWheel {
         }
     }
 
+    /**
+     * Spins the wheel if the user has a spin left.
+     *
+     * @param userId id of the user (users.user_id)
+     * @throws SQLException when a database operation fails
+     */
     private void spinWheel(int userId) throws SQLException {
 
         int spins = getRemainingSpins(userId);
@@ -126,6 +149,11 @@ public class CouponWheel {
     /**
      * Uses one spin and creates the coupon in one transaction,
      * so a spin is never lost without a coupon (or the opposite).
+     *
+     * @param userId id of the user (users.user_id)
+     * @param prize the prize won on the wheel
+     * @return the new coupon, or null if the user had no spin
+     * @throws SQLException when a database operation fails
      */
     private Coupon saveWonCoupon(int userId, Prize prize) throws SQLException {
 
@@ -213,6 +241,12 @@ public class CouponWheel {
         }
     }
 
+    /**
+     * Prints the usable coupons of the user.
+     *
+     * @param userId id of the user (users.user_id)
+     * @throws SQLException when a database operation fails
+     */
     private void showCoupons(int userId) throws SQLException {
 
         List<Coupon> coupons = couponDAO.getAvailableCoupons(userId);
@@ -232,6 +266,8 @@ public class CouponWheel {
     /**
      * Random code like CARK-7K2Q9A. The column is UNIQUE, and with
      * 32^6 possible codes a collision is practically impossible.
+     *
+     * @return code like CARK-7K2Q9A
      */
     private String generateCode() {
 
@@ -246,6 +282,8 @@ public class CouponWheel {
 
     /**
      * Shows the wheel turning and stopping on the prize.
+     *
+     * @param prize the prize won on the wheel
      */
     private void animate(Prize prize) {
 

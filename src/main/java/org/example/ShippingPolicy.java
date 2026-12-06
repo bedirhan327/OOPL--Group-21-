@@ -15,6 +15,12 @@ public class ShippingPolicy {
     private final BigDecimal fee;
     private final BigDecimal freeShippingThreshold;
 
+    /**
+     * Creates the shipping rules.
+     *
+     * @param fee standard shipping fee
+     * @param freeShippingThreshold amount for free shipping
+     */
     public ShippingPolicy(BigDecimal fee, BigDecimal freeShippingThreshold) {
         this.fee = fee;
         this.freeShippingThreshold = freeShippingThreshold;
@@ -23,6 +29,9 @@ public class ShippingPolicy {
     /**
      * Loads the shipping settings from the database.
      * Default values are used if a setting is missing.
+     *
+     * @return the shipping rules from app_settings
+     * @throws SQLException when a database operation fails
      */
     public static ShippingPolicy load() throws SQLException {
 
@@ -53,6 +62,9 @@ public class ShippingPolicy {
     /**
      * Shipping is free when the amount (with VAT, after the discount)
      * reaches the threshold.
+     *
+     * @param amount cart total with VAT
+     * @return the amount
      */
     public BigDecimal calculateFee(BigDecimal amount) {
         if (amount.compareTo(freeShippingThreshold) >= 0) {
@@ -61,10 +73,12 @@ public class ShippingPolicy {
         return fee;
     }
 
+    /** @return the standard shipping fee */
     public BigDecimal getFee() {
         return fee;
     }
 
+    /** @return the free shipping threshold */
     public BigDecimal getFreeShippingThreshold() {
         return freeShippingThreshold;
     }

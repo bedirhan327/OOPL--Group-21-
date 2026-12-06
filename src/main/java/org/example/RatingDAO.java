@@ -18,6 +18,11 @@ public class RatingDAO {
      * Has the user bought this product in any completed order?
      * JOIN: order_items does not have user_id, so we join orders
      * to find who made the order.
+     *
+     * @param userId id of the user (users.user_id)
+     * @param productId id of the product (products.product_id)
+     * @return true if the user bought the product
+     * @throws SQLException when a database operation fails
      */
     public boolean hasPurchased(int userId, int productId) throws SQLException {
 
@@ -38,6 +43,14 @@ public class RatingDAO {
         }
     }
 
+    /**
+     * Checks if the user has already rated the product.
+     *
+     * @param userId id of the user (users.user_id)
+     * @param productId id of the product (products.product_id)
+     * @return true if the user already rated it
+     * @throws SQLException when a database operation fails
+     */
     public boolean hasRated(int userId, int productId) throws SQLException {
 
         String sql = "SELECT 1 FROM ratings WHERE user_id = ? AND product_id = ?";
@@ -58,6 +71,10 @@ public class RatingDAO {
      * Products the user bought but has not rated yet (product id -> name).
      * LEFT JOIN ratings: products with no rating row get NULL in r.*,
      * so "r.rating_id IS NULL" keeps only the unrated ones.
+     *
+     * @param userId id of the user (users.user_id)
+     * @return product id to product name
+     * @throws SQLException when a database operation fails
      */
     public Map<Integer, String> getUnratedPurchases(int userId)
             throws SQLException {
@@ -91,6 +108,12 @@ public class RatingDAO {
     /**
      * Saves the rating and recalculates the product's average rating
      * in one transaction.
+     *
+     * @param userId id of the user (users.user_id)
+     * @param productId id of the product (products.product_id)
+     * @param score rating from 1 to 5
+     * @param comment optional comment, may be empty
+     * @throws SQLException when a database operation fails
      */
     public void addRating(int userId, int productId, int score, String comment)
             throws SQLException {
@@ -155,6 +178,10 @@ public class RatingDAO {
 
     /**
      * Returns {average, count} of a product.
+     *
+     * @param productId id of the product (products.product_id)
+     * @return {average, count}
+     * @throws SQLException when a database operation fails
      */
     public double[] getProductRating(int productId) throws SQLException {
 

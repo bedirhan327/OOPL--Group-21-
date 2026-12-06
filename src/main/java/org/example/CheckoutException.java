@@ -6,6 +6,11 @@ package org.example;
  */
 public class CheckoutException extends Exception {
 
+    /**
+     * Creates the exception with a message for the user.
+     *
+     * @param message text to print
+     */
     public CheckoutException(String message) {
         super(message);
     }

@@ -14,8 +14,13 @@ import java.util.List;
 public class CheckoutService {
 
     /**
-     * @param coupon can be null for a purchase without a coupon
+     * Completes the purchase of everything in the user's cart.
+     *
+     * @param userId id of the user (users.user_id)
+     * @param coupon coupon to use, or null for a purchase without a coupon
      * @return the id of the new order
+     * @throws SQLException when a database operation fails
+     * @throws CheckoutException when the purchase cannot be completed (empty cart, no stock, bad coupon)
      */
     public int checkout(int userId, Coupon coupon)
             throws SQLException, CheckoutException {
@@ -86,6 +91,15 @@ public class CheckoutService {
         }
     }
 
+    /**
+     * Reads the cart and locks the product rows (SELECT ... FOR UPDATE).
+     *
+     * @param conn open database connection (inside the transaction)
+     * @param userId id of the user (users.user_id)
+     * @return the cart items
+     * @throws SQLException when a database operation fails
+     * @throws CheckoutException when the purchase cannot be completed (empty cart, no stock, bad coupon)
+     */
     private List<CartItem> lockCartItems(Connection conn, int userId)
             throws SQLException, CheckoutException {
 
@@ -125,6 +139,15 @@ public class CheckoutService {
         return items;
     }
 
+    /**
+     * Checks and locks the coupon row so it cannot be used twice.
+     *
+     * @param conn open database connection (inside the transaction)
+     * @param userId id of the user (users.user_id)
+     * @param coupon coupon to use, or null for no coupon
+     * @throws SQLException when a database operation fails
+     * @throws CheckoutException when the purchase cannot be completed (empty cart, no stock, bad coupon)
+     */
     private void lockCoupon(Connection conn, int userId, Coupon coupon)
             throws SQLException, CheckoutException {
 
@@ -147,6 +170,15 @@ public class CheckoutService {
         }
     }
 
+    /**
+     * Inserts the order row and returns its generated id.
+     *
+     * @param conn open database connection (inside the transaction)
+     * @param userId id of the user (users.user_id)
+     * @param summary calculated order totals
+     * @return the new order id
+     * @throws SQLException when a database operation fails
+     */
     private int insertOrder(Connection conn, int userId, CartSummary summary)
             throws SQLException {
 
@@ -185,6 +217,11 @@ public class CheckoutService {
      * Product name, price and VAT are copied into order_items,
      * so the order history stays correct even if the seller
      * changes the product later.
+     *
+     * @param conn open database connection (inside the transaction)
+     * @param orderId id of the order
+     * @param items items in the cart
+     * @throws SQLException when a database operation fails
      */
     private void insertOrderItems(Connection conn, int orderId,
                                   List<CartItem> items) throws SQLException {
@@ -211,6 +248,14 @@ public class CheckoutService {
         }
     }
 
+    /**
+     * Decreases the stock of every product in the order.
+     *
+     * @param conn open database connection (inside the transaction)
+     * @param items items in the cart
+     * @throws SQLException when a database operation fails
+     * @throws CheckoutException when the purchase cannot be completed (empty cart, no stock, bad coupon)
+     */
     private void decreaseStock(Connection conn, List<CartItem> items)
             throws SQLException, CheckoutException {
 
@@ -235,6 +280,14 @@ public class CheckoutService {
         }
     }
 
+    /**
+     * Runs an UPDATE/DELETE with one integer parameter.
+     *
+     * @param conn open database connection (inside the transaction)
+     * @param sql SQL with one ? parameter
+     * @param id row id
+     * @throws SQLException when a database operation fails
+     */
     private void execute(Connection conn, String sql, int id)
             throws SQLException {
 

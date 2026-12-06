@@ -13,6 +13,10 @@ public class CartDAO {
     /**
      * Returns the items in the user's cart together with
      * the current price, VAT rate and stock of each product.
+     *
+     * @param userId id of the user (users.user_id)
+     * @return the cart items
+     * @throws SQLException when a database operation fails
      */
     public List<CartItem> getCartItems(int userId) throws SQLException {
 
@@ -50,6 +54,11 @@ public class CartDAO {
     /**
      * Adds a product to the cart. If the product is already in the cart,
      * the quantity is increased. The total quantity cannot exceed the stock.
+     *
+     * @param userId id of the user (users.user_id)
+     * @param productId id of the product (products.product_id)
+     * @param quantity number of items
+     * @throws SQLException when a database operation fails
      */
     public void addToCart(int userId, int productId, int quantity)
             throws SQLException {
@@ -89,6 +98,12 @@ public class CartDAO {
 
     /**
      * Changes the quantity of a product that is already in the cart.
+     *
+     * @param userId id of the user (users.user_id)
+     * @param productId id of the product (products.product_id)
+     * @param quantity number of items
+     * @return true if the product was in the cart
+     * @throws SQLException when a database operation fails
      */
     public boolean updateQuantity(int userId, int productId, int quantity)
             throws SQLException {
@@ -118,6 +133,14 @@ public class CartDAO {
         }
     }
 
+    /**
+     * Removes a product from the cart.
+     *
+     * @param userId id of the user (users.user_id)
+     * @param productId id of the product (products.product_id)
+     * @return true if the product was in the cart
+     * @throws SQLException when a database operation fails
+     */
     public boolean removeFromCart(int userId, int productId)
             throws SQLException {
 
@@ -134,6 +157,12 @@ public class CartDAO {
         }
     }
 
+    /**
+     * Removes all products from the cart.
+     *
+     * @param userId id of the user (users.user_id)
+     * @throws SQLException when a database operation fails
+     */
     public void clearCart(int userId) throws SQLException {
 
         String sql = "DELETE FROM cart_items WHERE user_id = ?";
@@ -148,6 +177,10 @@ public class CartDAO {
 
     /**
      * Returns the stock of an active product, or -1 if it does not exist.
+     *
+     * @param productId id of the product (products.product_id)
+     * @return the stock, or -1 if the product does not exist
+     * @throws SQLException when a database operation fails
      */
     private int getActiveStock(int productId) throws SQLException {
 
@@ -165,6 +198,14 @@ public class CartDAO {
         }
     }
 
+    /**
+     * Returns how many of a product are already in the cart.
+     *
+     * @param userId id of the user (users.user_id)
+     * @param productId id of the product (products.product_id)
+     * @return quantity in the cart, 0 if none
+     * @throws SQLException when a database operation fails
+     */
     private int getQuantityInCart(int userId, int productId)
             throws SQLException {
 

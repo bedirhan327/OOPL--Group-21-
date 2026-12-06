@@ -12,6 +12,10 @@ public class CouponDAO {
 
     /**
      * Coupons of the user that are not used and not expired.
+     *
+     * @param userId id of the user (users.user_id)
+     * @return the usable coupons
+     * @throws SQLException when a database operation fails
      */
     public List<Coupon> getAvailableCoupons(int userId) throws SQLException {
 
@@ -40,6 +44,11 @@ public class CouponDAO {
     /**
      * Finds a usable coupon of the user by its code.
      * Returns null if the code is wrong, used, expired or belongs to someone else.
+     *
+     * @param userId id of the user (users.user_id)
+     * @param code coupon code
+     * @return the coupon, or null if it cannot be used
+     * @throws SQLException when a database operation fails
      */
     public Coupon findUsableCoupon(int userId, String code) throws SQLException {
 
@@ -61,6 +70,10 @@ public class CouponDAO {
 
     /**
      * Builds the correct Coupon subclass from a database row.
+     *
+     * @param rs current row of a query result
+     * @return a PercentageCoupon or FixedAmountCoupon
+     * @throws SQLException when a database operation fails
      */
     public static Coupon createCoupon(ResultSet rs) throws SQLException {
 

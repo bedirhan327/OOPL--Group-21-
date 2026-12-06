@@ -22,7 +22,13 @@ public class CartSummary {
     private final BigDecimal total;
 
     /**
-     * @param coupon can be null when no coupon is used
+     * Calculates all totals of the cart.
+     *
+     * @param items    items in the cart
+     * @param coupon   coupon to use, or null when no coupon is used
+     * @param shipping shipping fee rules
+     * @throws IllegalArgumentException when the cart does not reach the
+     *                                  coupon's minimum total
      */
     public CartSummary(List<CartItem> items, Coupon coupon,
                        ShippingPolicy shipping) {
@@ -62,34 +68,44 @@ public class CartSummary {
         this.total = afterDiscount.add(shippingFee);
     }
 
+    /** @return the cart items */
     public List<CartItem> getItems() {
         return items;
     }
 
+    /** @return the used coupon */
     public Coupon getCoupon() {
         return coupon;
     }
 
+    /** @return the subtotal without VAT */
     public BigDecimal getSubtotal() {
         return subtotal;
     }
 
+    /** @return the total VAT */
     public BigDecimal getVatTotal() {
         return vatTotal;
     }
 
+    /** @return the coupon discount */
     public BigDecimal getDiscount() {
         return discount;
     }
 
+    /** @return the shipping fee */
     public BigDecimal getShippingFee() {
         return shippingFee;
     }
 
+    /** @return the final total */
     public BigDecimal getTotal() {
         return total;
     }
 
+    /**
+     * Prints the summary to the console.
+     */
     public void print() {
 
         System.out.println("------------------------------");

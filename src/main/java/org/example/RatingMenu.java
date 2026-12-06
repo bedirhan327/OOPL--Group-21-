@@ -11,6 +11,13 @@ public class RatingMenu {
 
     private final RatingDAO ratingDAO = new RatingDAO();
 
+    /**
+     * Shows the menu.
+     *
+     * @param user the logged-in user
+     * @param input shared console input helper
+     * @param scanner shared scanner
+     */
     public void show(User user, InputHelper input, Scanner scanner) {
 
         System.out.println(ConsoleColors.CYAN +
