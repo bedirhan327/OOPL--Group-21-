@@ -9,10 +9,25 @@ import java.util.List;
  */
 public class ProductDAO {
 
+    /**
+     * Returns all active products sorted by name.
+     *
+     * @return the list of active products
+     * @throws SQLException if a database operation fails
+     */
     public List<Product> getAllProducts() throws SQLException {
         return searchProducts("", "name", true);
     }
 
+    /**
+     * Searches products by name and sorts the results.
+     *
+     * @param keyword the text to search for
+     * @param sortBy the field used for sorting
+     * @param ascending true for ascending order
+     * @return the matching products
+     * @throws SQLException if a database operation fails
+     */
     public List<Product> searchProducts(String keyword,
                                         String sortBy,
                                         boolean ascending)
@@ -49,6 +64,13 @@ public class ProductDAO {
         return products;
     }
 
+    /**
+     * Creates a product object from a database row.
+     *
+     * @param rs the current database row
+     * @return the created product
+     * @throws SQLException if the row cannot be read or the category is invalid
+     */
     private Product createProduct(ResultSet rs)
             throws SQLException {
 
@@ -81,6 +103,14 @@ public class ProductDAO {
         };
     }
 
+    /**
+     * Adds a new product for a seller.
+     *
+     * @param product the product to add
+     * @param sellerId the seller ID
+     * @return true if the product was added
+     * @throws SQLException if a database operation fails
+     */
     public boolean addProduct(Product product, int sellerId)
             throws SQLException {
 
@@ -105,6 +135,14 @@ public class ProductDAO {
         }
     }
 
+    /**
+     * Updates a product owned by the seller.
+     *
+     * @param product the product with updated information
+     * @param sellerId the seller ID
+     * @return true if a row was affected
+     * @throws SQLException if a database operation fails
+     */
     public boolean updateProduct(Product product, int sellerId)
             throws SQLException {
 
@@ -130,6 +168,14 @@ public class ProductDAO {
         }
     }
 
+    /**
+     * Marks a seller's product as inactive.
+     *
+     * @param productId the product ID
+     * @param sellerId the seller ID
+     * @return true if the product was deactivated
+     * @throws SQLException if a database operation fails
+     */
     public boolean deleteProduct(int productId, int sellerId)
             throws SQLException {
 
@@ -147,6 +193,13 @@ public class ProductDAO {
         }
     }
 
+    /**
+     * Returns the active products of a seller.
+     *
+     * @param sellerId the seller ID
+     * @return the seller's active products
+     * @throws SQLException if a database operation fails
+     */
     public List<Product> getSellerProducts(int sellerId)
             throws SQLException {
 
@@ -171,6 +224,12 @@ public class ProductDAO {
         return products;
     }
 
+    /**
+     * Returns the database ID of a product category.
+     *
+     * @param category the product category
+     * @return the category ID
+     */
     private int getCategoryId(Category category) {
         return switch (category) {
             case HOME_FURNITURE -> 1;

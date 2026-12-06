@@ -7,6 +7,11 @@ import java.sql.*;
  */
 public class SellerSales {
 
+    /**
+     * Displays the seller's completed sales.
+     *
+     * @param sellerId the ID of the logged-in seller
+     */
     public void showSalesHistory(int sellerId) {
 
         String sql = "SELECT oi.order_id, oi.product_name, " +
@@ -59,6 +64,11 @@ public class SellerSales {
         }
     }
 
+    /**
+     * Displays total orders, sold products and sales revenue.
+     *
+     * @param sellerId the ID of the logged-in seller
+     */
     public void showStatistics(int sellerId) {
 
         String sql = "SELECT COUNT(DISTINCT oi.order_id) AS total_orders, " +

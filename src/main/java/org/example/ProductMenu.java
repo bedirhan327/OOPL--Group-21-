@@ -11,6 +11,11 @@ public class ProductMenu {
 
     private final ProductDAO dao = new ProductDAO();
 
+    /**
+     * Displays the product browsing menu.
+     *
+     * @param scanner the scanner used for user input
+     */
     public void show(Scanner scanner) {
 
         while (true) {
@@ -56,6 +61,12 @@ public class ProductMenu {
         }
     }
 
+    /**
+     * Reads the sorting options and displays the sorted products.
+     *
+     * @param scanner the scanner used for user input
+     * @throws SQLException if the products cannot be retrieved
+     */
     private void sortProducts(Scanner scanner) throws SQLException {
 
         System.out.println("1. Name");
@@ -95,6 +106,11 @@ public class ProductMenu {
         displayProducts(dao.searchProducts("", sortBy, ascending));
     }
 
+    /**
+     * Displays product details and the total number of products.
+     *
+     * @param products the list of products to display
+     */
     public void displayProducts(List<Product> products) {
 
         if (products.isEmpty()) {

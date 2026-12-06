@@ -13,6 +13,12 @@ public class SellerProductMenu {
     private final ProductDAO dao = new ProductDAO();
     private final ProductMenu productMenu = new ProductMenu();
 
+    /**
+     * Displays the product management menu for a seller.
+     *
+     * @param scanner the scanner used for user input
+     * @param sellerId the ID of the logged-in seller
+     */
     public void show(Scanner scanner, int sellerId) {
 
         while (true) {
@@ -72,11 +78,26 @@ public class SellerProductMenu {
         }
     }
 
+    /**
+     * Displays a message and reads user input.
+     *
+     * @param scanner the scanner used for user input
+     * @param message the message to display
+     * @return the entered text without surrounding spaces
+     * @throws java.util.NoSuchElementException if no input is available
+     */
     private String read(Scanner scanner, String message) {
         System.out.print(message);
         return scanner.nextLine().trim();
     }
 
+    /**
+     * Reads the selected product condition.
+     *
+     * @param scanner the scanner used for user input
+     * @return the selected product condition
+     * @throws IllegalArgumentException if the choice is invalid
+     */
     private ProductCondition readCondition(Scanner scanner) {
 
         System.out.println("1. New");
@@ -92,6 +113,14 @@ public class SellerProductMenu {
         };
     }
 
+    /**
+     * Reads product information and adds a new product.
+     *
+     * @param scanner the scanner used for user input
+     * @param sellerId the ID of the seller adding the product
+     * @throws SQLException if a database operation fails
+     * @throws IllegalArgumentException if product input is invalid
+     */
     private void addProduct(Scanner scanner, int sellerId)
             throws SQLException {
 
@@ -144,6 +173,14 @@ public class SellerProductMenu {
         }
     }
 
+    /**
+     * Updates an existing product owned by the seller.
+     *
+     * @param scanner the scanner used for user input
+     * @param sellerId the ID of the seller updating the product
+     * @throws SQLException if a database operation fails
+     * @throws IllegalArgumentException if product input is invalid
+     */
     private void updateProduct(Scanner scanner, int sellerId)
             throws SQLException {
 
@@ -190,6 +227,14 @@ public class SellerProductMenu {
         System.out.println("Product not found in your products.");
     }
 
+    /**
+     * Deactivates a seller's product after confirmation.
+     *
+     * @param scanner the scanner used for user input
+     * @param sellerId the ID of the seller deleting the product
+     * @throws SQLException if a database operation fails
+     * @throws NumberFormatException if the product ID is invalid
+     */
     private void deleteProduct(Scanner scanner, int sellerId)
             throws SQLException {
 
