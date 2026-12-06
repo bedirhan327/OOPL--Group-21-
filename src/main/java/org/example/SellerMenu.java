@@ -8,14 +8,25 @@ public class SellerMenu {
 
     private final User user;
     private final InputHelper input;
+    private final UndoManager undoManager;
 
     /**
      * @param user  the logged-in seller
      * @param input shared console input helper
      */
     public SellerMenu(User user, InputHelper input) {
+        this(user, input, new UndoManager(user, input));
+    }
+
+    /**
+     * @param user        the logged-in seller
+     * @param input       shared console input helper
+     * @param undoManager shared undo history for the login session
+     */
+    public SellerMenu(User user, InputHelper input, UndoManager undoManager) {
         this.user = user;
         this.input = input;
+        this.undoManager = undoManager;
     }
 
     /** Shows the menu until the user logs out. */

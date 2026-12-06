@@ -8,14 +8,25 @@ public class CustomerMenu {
 
     private final User user;
     private final InputHelper input;
+    private final UndoManager undoManager;
 
     /**
      * @param user  the logged-in customer
      * @param input shared console input helper
      */
     public CustomerMenu(User user, InputHelper input) {
+        this(user, input, new UndoManager(user, input));
+    }
+
+    /**
+     * @param user        the logged-in customer
+     * @param input       shared console input helper
+     * @param undoManager shared undo history for the login session
+     */
+    public CustomerMenu(User user, InputHelper input, UndoManager undoManager) {
         this.user = user;
         this.input = input;
+        this.undoManager = undoManager;
     }
 
     /** Shows the menu until the user logs out. */

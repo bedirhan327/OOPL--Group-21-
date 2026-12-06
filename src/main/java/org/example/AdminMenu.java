@@ -1,5 +1,7 @@
 package org.example;
 
+import java.sql.SQLException;
+
 /**
  * Menu skeleton for the ADMIN role.
  * Each item is implemented in a later step.
@@ -8,14 +10,25 @@ public class AdminMenu {
 
     private final User user;
     private final InputHelper input;
+    private final UndoManager undoManager;
 
     /**
      * @param user  the logged-in admin
      * @param input shared console input helper
      */
     public AdminMenu(User user, InputHelper input) {
+        this(user, input, new UndoManager(user, input));
+    }
+
+    /**
+     * @param user        the logged-in admin
+     * @param input       shared console input helper
+     * @param undoManager shared undo history for the login session
+     */
+    public AdminMenu(User user, InputHelper input, UndoManager undoManager) {
         this.user = user;
         this.input = input;
+        this.undoManager = undoManager;
     }
 
     /** Shows the menu until the user logs out. */
@@ -46,7 +59,13 @@ public class AdminMenu {
                     System.out.println("All products: not implemented yet.");
                     break;
                 case 4:
-                    System.out.println("Undo: not implemented yet.");
+                    try {
+                        undoManager.undoLast();
+                    } catch (SQLException e) {
+                        System.out.println(ConsoleColors.RED
+                                + "Undo failed: " + e.getMessage()
+                                + ConsoleColors.RESET);
+                    }
                     break;
                 case 0:
                     return;
