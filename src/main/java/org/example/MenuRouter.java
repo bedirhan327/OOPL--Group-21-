@@ -5,6 +5,12 @@ package org.example;
  */
 public class MenuRouter {
 
+    /**
+     * Opens the menu based on the user's role.
+     *
+     * @param user the logged-in user
+     * @param input the input helper
+     */
     public static void open(User user, InputHelper input) {
 
         switch (user.getRole()) {
@@ -26,6 +32,13 @@ public class MenuRouter {
         }
     }
 
+    /**
+     * Displays the menu preview and handles logout.
+     *
+     * @param user the logged-in user
+     * @param input the input helper
+     * @param title the menu title
+     */
     private static void showPreview(User user, InputHelper input,
                                     String title) {
 

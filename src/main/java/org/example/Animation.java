@@ -5,6 +5,9 @@ package org.example;
  */
 public class Animation {
 
+    /**
+     * Displays the startup animation.
+     */
     public static void startup() {
 
         System.out.println(ConsoleColors.CYAN);
@@ -19,6 +22,9 @@ public class Animation {
         System.out.println(ConsoleColors.RESET);
     }
 
+    /**
+     * Displays the shutdown animation.
+     */
     public static void shutdown() {
 
         System.out.print(ConsoleColors.CYAN + "Closing application");
@@ -29,6 +35,9 @@ public class Animation {
         System.out.println(ConsoleColors.RESET);
     }
 
+    /**
+     * Prints three dots with a short delay.
+     */
     private static void animate() {
 
         for (int i = 0; i < 3; i++) {

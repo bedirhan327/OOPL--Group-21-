@@ -9,10 +9,21 @@ public class InputHelper {
 
     private final Scanner scanner;
 
+    /**
+     * Creates an input helper.
+     *
+     * @param scanner the scanner used to read input
+     */
     public InputHelper(Scanner scanner) {
         this.scanner = scanner;
     }
 
+    /**
+     * Reads a non-empty string.
+     *
+     * @param message the message shown to the user
+     * @return the entered string
+     */
     public String readString(String message) {
         while (true) {
             System.out.print(message);
@@ -26,6 +37,12 @@ public class InputHelper {
         }
     }
 
+    /**
+     * Reads a valid integer.
+     *
+     * @param message the message shown to the user
+     * @return the entered integer
+     */
     public int readInt(String message) {
         while (true) {
             System.out.print(message);
@@ -38,6 +55,12 @@ public class InputHelper {
         }
     }
 
+    /**
+     * Reads and validates an email address.
+     *
+     * @param message the message shown to the user
+     * @return a valid email address
+     */
     public String readEmail(String message) {
         while (true) {
             String email = readString(message);
@@ -50,6 +73,12 @@ public class InputHelper {
         }
     }
 
+    /**
+     * Reads a yes or no answer.
+     *
+     * @param message the question shown to the user
+     * @return true for yes, false for no
+     */
     public boolean readYesNo(String message) {
         while (true) {
             String input = readString(message + " (y/n): ");

@@ -9,6 +9,11 @@ public class AuthService {
 
     /**
      * Checks the username and password.
+     *
+     * @param username the entered username
+     * @param password the entered password
+     * @return the user if login is successful, null otherwise
+     * @throws SQLException if a database error occurs
      */
     public User login(String username, String password)
             throws SQLException {
@@ -53,6 +58,14 @@ public class AuthService {
 
     /**
      * Registers a new customer.
+     *
+     * @param username the new username
+     * @param password the new password
+     * @param name the user's first name
+     * @param surname the user's surname
+     * @param email the user's email address
+     * @throws SQLException if a database error occurs
+     * @throws IllegalArgumentException if the input is invalid
      */
     public void register(String username, String password,
                          String name, String surname, String email)
