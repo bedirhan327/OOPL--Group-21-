@@ -16,7 +16,16 @@ public class Main {
      */
     public static void main(String[] args) {
 
-        Scanner scanner = new Scanner(System.in);
+        // In a Windows terminal (cmd) the keyboard input uses the console's
+        // code page, e.g. CP857 for Turkish. Reading with that charset keeps
+        // letters like ğ, ş and İ correct. In an IDE the default is used.
+        java.io.Console console = System.console();
+        java.nio.charset.Charset inputCharset =
+                InputHelper.isRealTerminal(console)
+                        ? console.charset()
+                        : java.nio.charset.Charset.defaultCharset();
+
+        Scanner scanner = new Scanner(System.in, inputCharset);
         InputHelper input = new InputHelper(scanner);
         AuthService auth = new AuthService();
 

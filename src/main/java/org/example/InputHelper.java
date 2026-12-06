@@ -125,7 +125,7 @@ public class InputHelper {
     public String readPassword(String message) {
         Console console = System.console();
 
-        if (console != null) {
+        if (isRealTerminal(console)) {
             char[] chars = console.readPassword("%s", message);
 
             if (chars == null) {
@@ -150,6 +150,30 @@ public class InputHelper {
         }
 
         return line;
+    }
+
+    /**
+     * Checks whether the program runs in a real terminal window.
+     * Java 22+ may return a Console object inside an IDE as well,
+     * so isTerminal() is used when it exists (called by reflection
+     * because the project is compiled for Java 21).
+     *
+     * @param console the console from System.console(), may be null
+     * @return true for a real terminal such as cmd or PowerShell
+     */
+    public static boolean isRealTerminal(Console console) {
+        if (console == null) {
+            return false;
+        }
+
+        try {
+            return (Boolean) Console.class.getMethod("isTerminal")
+                    .invoke(console);
+        } catch (NoSuchMethodException e) {
+            return true;
+        } catch (ReflectiveOperationException e) {
+            return false;
+        }
     }
 
     /**

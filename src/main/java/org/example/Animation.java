@@ -123,7 +123,9 @@ public class Animation {
      */
     private static void moveCart(String color) {
 
-        String cart = "🛒";
+        // Plain ASCII, so it is shown correctly in every terminal
+        // (an emoji becomes "?" in the Windows cmd window).
+        String cart = "[_]o";
 
         int distance = 35;
 
