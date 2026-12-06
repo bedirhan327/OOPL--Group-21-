@@ -13,6 +13,8 @@ public class AdminMenu {
     private final UndoManager undoManager;
 
     /**
+     * Creates the admin menu with its own undo history.
+     *
      * @param user  the logged-in admin
      * @param input shared console input helper
      */
@@ -21,6 +23,8 @@ public class AdminMenu {
     }
 
     /**
+     * Creates the admin menu using the shared session undo history.
+     *
      * @param user        the logged-in admin
      * @param input       shared console input helper
      * @param undoManager shared undo history for the login session
@@ -44,6 +48,7 @@ public class AdminMenu {
             System.out.println("2. All users");
             System.out.println("3. All products");
             System.out.println("4. Undo last action");
+            System.out.println("5. System statistics");
             System.out.println("0. Logout");
 
             int choice = input.readInt("Your choice: ");
@@ -66,6 +71,9 @@ public class AdminMenu {
                                 + "Undo failed: " + e.getMessage()
                                 + ConsoleColors.RESET);
                     }
+                    break;
+                case 5:
+                    showStatistics();
                     break;
                 case 0:
                     return;
@@ -186,6 +194,22 @@ public class AdminMenu {
             }
         } catch (SQLException e) {
             System.out.println("Could not load products: " + e.getMessage());
+        }
+    }
+
+    private void showStatistics() {
+        try {
+            AdminStatisticsDAO.Statistics statistics =
+                    new AdminStatisticsDAO().load();
+            System.out.println("\n=== SYSTEM STATISTICS ===");
+            System.out.println("Users: " + statistics.getUserCount());
+            System.out.println("Products: " + statistics.getProductCount());
+            System.out.println("Orders: " + statistics.getOrderCount());
+            System.out.println("Pending seller applications: "
+                    + statistics.getPendingApplicationCount());
+        } catch (SQLException e) {
+            System.out.println("Could not load system statistics: "
+                    + e.getMessage());
         }
     }
 }
