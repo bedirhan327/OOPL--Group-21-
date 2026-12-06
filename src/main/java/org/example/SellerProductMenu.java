@@ -92,25 +92,160 @@ public class SellerProductMenu {
     }
 
     /**
-     * Reads the selected product condition.
+     * Builds a prompt that shows the current value when there is one.
+     *
+     * @param label the field name
+     * @param current the current value, or null when adding a product
+     * @return the prompt text
+     */
+    private String prompt(String label, Object current) {
+        return current == null
+                ? label + ": "
+                : label + " [current: " + current + "]: ";
+    }
+
+    /**
+     * Reads a non-empty text. When a current value exists, Enter keeps it.
      *
      * @param scanner the scanner used for user input
-     * @return the selected product condition
-     * @throws IllegalArgumentException if the choice is invalid
+     * @param label the field name
+     * @param current the current value, or null when adding a product
+     * @return the entered or kept text
      */
-    private ProductCondition readCondition(Scanner scanner) {
+    private String readText(Scanner scanner, String label, String current) {
+        while (true) {
+            String value = read(scanner, prompt(label, current));
 
-        System.out.println("1. New");
-        System.out.println("2. Second hand");
+            if (!value.isEmpty()) {
+                return value;
+            }
 
-        String choice = read(scanner, "Condition: ");
+            if (current != null) {
+                return current;
+            }
 
-        return switch (choice) {
-            case "1" -> ProductCondition.NEW;
-            case "2" -> ProductCondition.SECOND_HAND;
-            default -> throw new IllegalArgumentException(
-                    "Invalid condition.");
-        };
+            System.out.println("This field cannot be empty.");
+        }
+    }
+
+    /**
+     * Reads a decimal number in a range and asks again until it is valid.
+     *
+     * @param scanner the scanner used for user input
+     * @param label the field name and format hint
+     * @param current the current value, or null when adding a product
+     * @param min the smallest allowed value
+     * @param max the largest allowed value
+     * @return the entered or kept value
+     */
+    private BigDecimal readDecimal(Scanner scanner, String label,
+                                   BigDecimal current, BigDecimal min,
+                                   BigDecimal max) {
+        while (true) {
+            String value = read(scanner, prompt(label, current));
+
+            if (value.isEmpty() && current != null) {
+                return current;
+            }
+
+            try {
+                BigDecimal number = new BigDecimal(value.replace(',', '.'));
+
+                if (number.compareTo(min) >= 0 && number.compareTo(max) <= 0
+                        && number.scale() <= 2) {
+                    return number;
+                }
+            } catch (NumberFormatException e) {
+                // falls through to the error message below
+            }
+
+            System.out.println("Please enter a number between " + min
+                    + " and " + max + " (at most 2 decimals).");
+        }
+    }
+
+    /**
+     * Reads the price (without VAT).
+     *
+     * @param scanner the scanner used for user input
+     * @param current the current price, or null when adding a product
+     * @return a valid price
+     */
+    private BigDecimal readPrice(Scanner scanner, BigDecimal current) {
+        return readDecimal(scanner, "Price in TL, without VAT (e.g. 149.90)",
+                current, new BigDecimal("0.01"), new BigDecimal("99999999.99"));
+    }
+
+    /**
+     * Reads the VAT rate as a percentage.
+     *
+     * @param scanner the scanner used for user input
+     * @param current the current VAT rate, or null when adding a product
+     * @return a valid VAT rate
+     */
+    private BigDecimal readVatRate(Scanner scanner, BigDecimal current) {
+        return readDecimal(scanner, "VAT rate in % (0-100, e.g. 20)",
+                current, BigDecimal.ZERO, new BigDecimal("100"));
+    }
+
+    /**
+     * Reads the stock quantity and asks again until it is valid.
+     *
+     * @param scanner the scanner used for user input
+     * @param current the current stock, or null when adding a product
+     * @return a stock quantity of zero or more
+     */
+    private int readStock(Scanner scanner, Integer current) {
+        while (true) {
+            String value = read(scanner,
+                    prompt("Stock quantity (0 or more)", current));
+
+            if (value.isEmpty() && current != null) {
+                return current;
+            }
+
+            try {
+                int stock = Integer.parseInt(value);
+
+                if (stock >= 0) {
+                    return stock;
+                }
+            } catch (NumberFormatException e) {
+                // falls through to the error message below
+            }
+
+            System.out.println("Stock must be a whole number, 0 or more.");
+        }
+    }
+
+    /**
+     * Reads the product condition and asks again until it is valid.
+     *
+     * @param scanner the scanner used for user input
+     * @param current the current condition, or null when adding a product
+     * @return the selected product condition
+     */
+    private ProductCondition readCondition(Scanner scanner,
+                                           ProductCondition current) {
+        while (true) {
+            System.out.println("1. New");
+            System.out.println("2. Second hand");
+
+            String choice = read(scanner, prompt("Condition", current));
+
+            if (choice.isEmpty() && current != null) {
+                return current;
+            }
+
+            switch (choice) {
+                case "1":
+                    return ProductCondition.NEW;
+                case "2":
+                    return ProductCondition.SECOND_HAND;
+                default:
+                    System.out.println("Please enter 1 or 2.");
+            }
+        }
     }
 
     /**
@@ -135,19 +270,13 @@ public class SellerProductMenu {
             return;
         }
 
-        String name = read(scanner, "Product name: ");
-        String description = read(scanner, "Description: ");
+        String name = readText(scanner, "Product name", null);
+        String description = read(scanner, "Description (optional): ");
 
-        BigDecimal price = new BigDecimal(
-                read(scanner, "Price: "));
-
-        BigDecimal vat = new BigDecimal(
-                read(scanner, "VAT rate: "));
-
-        ProductCondition condition = readCondition(scanner);
-
-        int stock = Integer.parseInt(
-                read(scanner, "Stock quantity: "));
+        BigDecimal price = readPrice(scanner, null);
+        BigDecimal vat = readVatRate(scanner, null);
+        ProductCondition condition = readCondition(scanner, null);
+        int stock = readStock(scanner, null);
 
         Product product = switch (category) {
             case "1" -> new HomeFurniture(
@@ -199,20 +328,24 @@ public class SellerProductMenu {
 
             if (product.getProductId() == id) {
 
-                product.setName(read(scanner, "New name: "));
-                product.setDescription(
-                        read(scanner, "New description: "));
+                System.out.println("Press Enter to keep the current value.");
 
-                product.setPrice(new BigDecimal(
-                        read(scanner, "New price: ")));
+                product.setName(readText(scanner, "Name",
+                        product.getName()));
 
-                product.setVatRate(new BigDecimal(
-                        read(scanner, "New VAT rate: ")));
+                String oldDescription = product.getDescription() == null
+                        ? "" : product.getDescription();
+                String description = read(scanner, "Description [current: "
+                        + oldDescription + "]: ");
+                product.setDescription(description.isEmpty()
+                        ? product.getDescription() : description);
 
-                product.setCondition(readCondition(scanner));
-
-                product.setStockQuantity(Integer.parseInt(
-                        read(scanner, "New stock: ")));
+                product.setPrice(readPrice(scanner, product.getPrice()));
+                product.setVatRate(readVatRate(scanner, product.getVatRate()));
+                product.setCondition(readCondition(scanner,
+                        product.getCondition()));
+                product.setStockQuantity(readStock(scanner,
+                        product.getStockQuantity()));
 
                 if (dao.updateProduct(product, sellerId)) {
                     System.out.println("Product updated.");
