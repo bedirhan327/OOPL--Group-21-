@@ -4,11 +4,72 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Creates and checks seller applications.
  */
 public class SellerApplicationDAO {
+
+    /**
+     * One pending seller application.
+     */
+    public static class PendingApplication {
+        private final int applicationId;
+        private final int userId;
+        private final String storeName;
+        private final String reason;
+
+        public PendingApplication(int applicationId, int userId,
+                                  String storeName, String reason) {
+            this.applicationId = applicationId;
+            this.userId = userId;
+            this.storeName = storeName;
+            this.reason = reason;
+        }
+
+        public int getApplicationId() {
+            return applicationId;
+        }
+
+        public int getUserId() {
+            return userId;
+        }
+
+        public String getStoreName() {
+            return storeName;
+        }
+
+        public String getReason() {
+            return reason;
+        }
+    }
+
+    /** Loads pending applications, oldest first. */
+    public List<PendingApplication> findPending() throws SQLException {
+        String sql = "SELECT application_id, user_id, store_name, reason "
+                + "FROM seller_applications "
+                + "WHERE status = 'PENDING' "
+                + "ORDER BY applied_at";
+
+        List<PendingApplication> applications = new ArrayList<>();
+
+        try (Connection conn = DatabaseConnection.connect();
+             PreparedStatement stmt = conn.prepareStatement(sql);
+             ResultSet rs = stmt.executeQuery()) {
+
+            while (rs.next()) {
+                applications.add(new PendingApplication(
+                        rs.getInt("application_id"),
+                        rs.getInt("user_id"),
+                        rs.getString("store_name"),
+                        rs.getString("reason")));
+            }
+        }
+
+        return applications;
+    }
 
     /**
      * Submits a pending seller application.
