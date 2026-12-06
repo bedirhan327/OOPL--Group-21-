@@ -66,6 +66,12 @@ public class InputHelper {
         }
     }
 
+    /**
+     * Reads a string that may be left blank.
+     *
+     * @param message prompt displayed to the user
+     * @return trimmed input, or null when blank
+     */
     public String readOptionalString(String message) {
         System.out.print(message);
         String input = scanner.nextLine().trim();

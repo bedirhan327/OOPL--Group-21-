@@ -11,6 +11,8 @@ public class SellerMenu {
     private final UndoManager undoManager;
 
     /**
+     * Creates the seller menu with its own undo history.
+     *
      * @param user  the logged-in seller
      * @param input shared console input helper
      */
@@ -19,6 +21,8 @@ public class SellerMenu {
     }
 
     /**
+     * Creates the seller menu using the shared session undo history.
+     *
      * @param user        the logged-in seller
      * @param input       shared console input helper
      * @param undoManager shared undo history for the login session

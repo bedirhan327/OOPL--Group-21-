@@ -27,7 +27,8 @@ public class MenuRouter {
                                 "Seller access is available only after approval.");
                     }
                 } catch (SQLException e) {
-                    System.out.println("Could not verify seller status.");
+                    System.out.println("Could not verify seller status: "
+                            + e.getMessage());
                 }
                 break;
 

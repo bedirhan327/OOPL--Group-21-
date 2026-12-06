@@ -13,6 +13,8 @@ public class CustomerMenu {
     private final UndoManager undoManager;
 
     /**
+     * Creates the customer menu with its own undo history.
+     *
      * @param user  the logged-in customer
      * @param input shared console input helper
      */
@@ -21,6 +23,8 @@ public class CustomerMenu {
     }
 
     /**
+     * Creates the customer menu using the shared session undo history.
+     *
      * @param user        the logged-in customer
      * @param input       shared console input helper
      * @param undoManager shared undo history for the login session

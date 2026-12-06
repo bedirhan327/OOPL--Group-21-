@@ -33,10 +33,20 @@ public abstract class User {
         return surname;
     }
 
+    /**
+     * Updates the user's display name in the current session.
+     *
+     * @param name new first name
+     */
     public void setName(String name) {
         this.name = name;
     }
 
+    /**
+     * Updates the user's display surname in the current session.
+     *
+     * @param surname new surname
+     */
     public void setSurname(String surname) {
         this.surname = surname;
     }

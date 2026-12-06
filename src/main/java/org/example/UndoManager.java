@@ -17,6 +17,8 @@ public class UndoManager {
     private final Stack<UndoEntry> stack = new Stack<>();
 
     /**
+     * Creates an undo history for a logged-in user.
+     *
      * @param user  the user who owns this undo history
      * @param input shared console input helper
      */
@@ -34,12 +36,23 @@ public class UndoManager {
     public void execute(Command command) throws SQLException {
         command.execute();
 
-        int logId = insertActionLog(command);
-        stack.push(new UndoEntry(command, logId));
+        try {
+            int logId = insertActionLog(command);
+            stack.push(new UndoEntry(command, logId));
+        } catch (SQLException e) {
+            try {
+                command.undo();
+            } catch (SQLException rollbackError) {
+                e.addSuppressed(rollbackError);
+            }
+            throw e;
+        }
     }
 
     /**
      * Undoes the latest command owned by this user.
+     *
+     * Reverts the most recent command after confirmation.
      *
      * @throws SQLException when undo or action log update fails
      */
@@ -56,11 +69,24 @@ public class UndoManager {
 
         UndoEntry entry = stack.peek();
         entry.command.undo();
-        markActionUndone(entry.logId);
+        try {
+            markActionUndone(entry.logId);
+        } catch (SQLException e) {
+            try {
+                entry.command.execute();
+            } catch (SQLException restoreError) {
+                e.addSuppressed(restoreError);
+            }
+            throw e;
+        }
         stack.pop();
     }
 
-    /** @return true when at least one command can be undone */
+    /**
+     * Checks whether the current user has an undoable command.
+     *
+     * @return true when at least one command can be undone
+     */
     public boolean canUndo() {
         return !stack.isEmpty();
     }
@@ -95,8 +121,8 @@ public class UndoManager {
     }
 
     private void markActionUndone(int logId) throws SQLException {
-        String sql = "UPDATE action_log SET is_undone = TRUE "
-                + ", undone_at = NOW() "
+        String sql = "UPDATE action_log SET is_undone = TRUE, "
+                + "undone_at = NOW() "
                 + "WHERE action_id = ? AND user_id = ?";
 
         try (Connection conn = DatabaseConnection.connect();

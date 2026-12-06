@@ -13,6 +13,8 @@ public class AccountSettings {
     private final UserDAO userDAO = new UserDAO();
 
     /**
+     * Creates account settings for one logged-in user.
+     *
      * @param user        account owner
      * @param input       shared console input helper
      * @param undoManager shared undo history
@@ -45,13 +47,13 @@ public class AccountSettings {
             try {
                 switch (choice) {
                     case 1:
-                        update("name", input.readString("New name: "), null);
+                        update("name", input.readString("New name: "));
                         break;
                     case 2:
-                        update("surname", input.readString("New surname: "), null);
+                        update("surname", input.readString("New surname: "));
                         break;
                     case 3:
-                        update("email", input.readEmail("New email: "), null);
+                        update("email", input.readEmail("New email: "));
                         break;
                     case 4:
                         updateOptional("phone", "New phone (empty to clear): ");
@@ -73,8 +75,7 @@ public class AccountSettings {
         }
     }
 
-    private void update(String field, String newValue, String ignored)
-            throws SQLException {
+    private void update(String field, String newValue) throws SQLException {
         UserDAO.UserData data = userDAO.findById(user.getId());
         if (data == null) {
             throw new IllegalArgumentException("User not found.");

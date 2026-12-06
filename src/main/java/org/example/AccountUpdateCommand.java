@@ -14,6 +14,8 @@ public class AccountUpdateCommand implements Command {
     private final String newValue;
 
     /**
+     * Creates a reversible profile-field update.
+     *
      * @param user     account owner
      * @param field    users-table profile field
      * @param oldValue hash or plain profile value as stored in the database

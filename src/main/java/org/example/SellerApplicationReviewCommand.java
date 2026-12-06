@@ -14,6 +14,14 @@ public class SellerApplicationReviewCommand implements Command {
     private final int adminId;
     private final boolean approve;
 
+    /**
+     * Creates a reversible decision for one pending application.
+     *
+     * @param applicationId application being reviewed
+     * @param applicantId applicant user id
+     * @param adminId acting administrator id
+     * @param approve true to approve, false to reject
+     */
     public SellerApplicationReviewCommand(int applicationId,
                                           int applicantId,
                                           int adminId,
@@ -26,15 +34,39 @@ public class SellerApplicationReviewCommand implements Command {
 
     @Override
     public void execute() throws SQLException {
-        updateApplication(approve ? "APPROVED" : "REJECTED", false);
-        updateUser(approve ? "SELLER" : "CUSTOMER",
-                approve ? "APPROVED" : "REJECTED");
+        String decision = approve ? "APPROVED" : "REJECTED";
+        String role = approve ? "SELLER" : "CUSTOMER";
+
+        try (Connection conn = DatabaseConnection.connect()) {
+            conn.setAutoCommit(false);
+            try {
+                updateApplication(conn, decision, "PENDING", false);
+                updateUser(conn, role, decision, "CUSTOMER", "PENDING");
+                conn.commit();
+            } catch (SQLException e) {
+                conn.rollback();
+                throw e;
+            }
+        }
     }
 
     @Override
     public void undo() throws SQLException {
-        updateApplication("PENDING", true);
-        updateUser("CUSTOMER", "PENDING");
+        String currentStatus = approve ? "APPROVED" : "REJECTED";
+        String currentRole = approve ? "SELLER" : "CUSTOMER";
+
+        try (Connection conn = DatabaseConnection.connect()) {
+            conn.setAutoCommit(false);
+            try {
+                updateApplication(conn, "PENDING", currentStatus, true);
+                updateUser(conn, "CUSTOMER", "PENDING",
+                        currentRole, currentStatus);
+                conn.commit();
+            } catch (SQLException e) {
+                conn.rollback();
+                throw e;
+            }
+        }
     }
 
     @Override
@@ -73,25 +105,28 @@ public class SellerApplicationReviewCommand implements Command {
         return approve ? "APPROVED" : "REJECTED";
     }
 
-    private void updateApplication(String status, boolean clearReview)
+    private void updateApplication(Connection conn, String status,
+                                   String expectedStatus, boolean clearReview)
             throws SQLException {
 
         String sql = clearReview
                 ? "UPDATE seller_applications "
                 + "SET status = ?, reviewed_by = NULL, reviewed_at = NULL "
-                + "WHERE application_id = ?"
+                + "WHERE application_id = ? AND status = ?"
                 : "UPDATE seller_applications "
                 + "SET status = ?, reviewed_by = ?, reviewed_at = NOW() "
-                + "WHERE application_id = ?";
+                + "WHERE application_id = ? AND status = ?";
 
-        try (Connection conn = DatabaseConnection.connect();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
+        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
 
             stmt.setString(1, status);
-            stmt.setInt(2, clearReview ? applicationId : adminId);
-
-            if (!clearReview) {
+            if (clearReview) {
+                stmt.setInt(2, applicationId);
+                stmt.setString(3, expectedStatus);
+            } else {
+                stmt.setInt(2, adminId);
                 stmt.setInt(3, applicationId);
+                stmt.setString(4, expectedStatus);
             }
 
             if (stmt.executeUpdate() != 1) {
@@ -100,17 +135,19 @@ public class SellerApplicationReviewCommand implements Command {
         }
     }
 
-    private void updateUser(String role, String sellerStatus)
+    private void updateUser(Connection conn, String role, String sellerStatus,
+                            String expectedRole, String expectedStatus)
             throws SQLException {
         String sql = "UPDATE users SET role = ?, seller_status = ? "
-                + "WHERE user_id = ?";
+                + "WHERE user_id = ? AND role = ? AND seller_status = ?";
 
-        try (Connection conn = DatabaseConnection.connect();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
+        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
 
             stmt.setString(1, role);
             stmt.setString(2, sellerStatus);
             stmt.setInt(3, applicantId);
+            stmt.setString(4, expectedRole);
+            stmt.setString(5, expectedStatus);
 
             if (stmt.executeUpdate() != 1) {
                 throw new SQLException("Applicant not found.");

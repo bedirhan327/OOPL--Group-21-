@@ -12,7 +12,16 @@ import java.util.List;
  */
 public class ProductDAO {
 
-    /** Loads products without allowing changes. */
+    /** Creates the read-only product data access object. */
+    public ProductDAO() {
+    }
+
+    /**
+     * Loads products without allowing changes.
+     *
+     * @return all product rows ordered by id
+     * @throws SQLException when the query fails
+     */
     public List<ProductData> findAll() throws SQLException {
         String sql = "SELECT p.product_id, p.seller_id, p.name, p.price, "
                 + "p.stock_quantity, p.is_active, c.name AS category_name "
@@ -51,6 +60,17 @@ public class ProductDAO {
         private final int stockQuantity;
         private final boolean active;
 
+        /**
+         * Creates an immutable product row.
+         *
+         * @param id product id
+         * @param sellerId seller user id
+         * @param name product name
+         * @param categoryName category name
+         * @param price product price
+         * @param stockQuantity available stock
+         * @param active whether the product is active
+         */
         public ProductData(int id, int sellerId, String name,
                            String categoryName,
                            java.math.BigDecimal price,
@@ -64,30 +84,65 @@ public class ProductDAO {
             this.active = active;
         }
 
+        /**
+         * Gets the product id.
+         *
+         * @return product id
+         */
         public int getId() {
             return id;
         }
 
+        /**
+         * Gets the seller user id.
+         *
+         * @return seller user id
+         */
         public int getSellerId() {
             return sellerId;
         }
 
+        /**
+         * Gets the product name.
+         *
+         * @return product name
+         */
         public String getName() {
             return name;
         }
 
+        /**
+         * Gets the category name.
+         *
+         * @return category name
+         */
         public String getCategoryName() {
             return categoryName;
         }
 
+        /**
+         * Gets the product price.
+         *
+         * @return product price
+         */
         public java.math.BigDecimal getPrice() {
             return price;
         }
 
+        /**
+         * Gets the available stock.
+         *
+         * @return available stock
+         */
         public int getStockQuantity() {
             return stockQuantity;
         }
 
+        /**
+         * Checks whether the product is active.
+         *
+         * @return active flag
+         */
         public boolean isActive() {
             return active;
         }

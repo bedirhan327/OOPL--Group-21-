@@ -7,30 +7,66 @@ import java.sql.SQLException;
  */
 public interface Command {
 
-    /** Executes the operation. */
+    /**
+     * Executes the operation.
+     *
+     * @throws SQLException when execution fails
+     */
     void execute() throws SQLException;
 
-    /** Reverses the operation. */
+    /**
+     * Reverses the operation.
+     *
+     * @throws SQLException when undo fails
+     */
     void undo() throws SQLException;
 
-    /** @return a short value for the action_log action_type column */
+    /**
+     * Gets the action type for the action log.
+     *
+     * @return a value accepted by action_log.action_type
+     */
     String getActionType();
 
-    /** @return an optional description for the action_log row */
+    /**
+     * Gets a description of the command.
+     *
+     * @return a human-readable description
+     */
     String getDescription();
 
-    /** @return target_table value in action_log */
+    /**
+     * Gets the target table for the action log.
+     *
+     * @return target_table value in action_log
+     */
     String getTargetTable();
 
-    /** @return target_id value in action_log */
+    /**
+     * Gets the target row id for the action log.
+     *
+     * @return target_id value in action_log
+     */
     int getTargetId();
 
-    /** @return profile field name, or null for non-profile actions */
+    /**
+     * Gets the affected field name.
+     *
+     * @return profile field name, or null for non-profile actions
+     */
     String getFieldName();
 
-    /** @return value before the change */
+    /**
+     * Gets the value before the change.
+     *
+     * @return old value, or null
+     */
     String getOldValue();
 
-    /** @return value after the change */
+    /**
+     * Gets the value after the change.
+     *
+     * @return new value, or null
+     */
     String getNewValue();
 }

@@ -12,6 +12,10 @@ import java.util.List;
  */
 public class SellerApplicationDAO {
 
+    /** Creates the seller application data access object. */
+    public SellerApplicationDAO() {
+    }
+
     /**
      * One pending seller application.
      */
@@ -21,6 +25,14 @@ public class SellerApplicationDAO {
         private final String storeName;
         private final String reason;
 
+        /**
+         * Creates an immutable pending application row.
+         *
+         * @param applicationId application id
+         * @param userId applicant user id
+         * @param storeName requested store name
+         * @param reason application reason, or null
+         */
         public PendingApplication(int applicationId, int userId,
                                   String storeName, String reason) {
             this.applicationId = applicationId;
@@ -29,24 +41,49 @@ public class SellerApplicationDAO {
             this.reason = reason;
         }
 
+        /**
+         * Gets the application id.
+         *
+         * @return application id
+         */
         public int getApplicationId() {
             return applicationId;
         }
 
+        /**
+         * Gets the applicant user id.
+         *
+         * @return applicant user id
+         */
         public int getUserId() {
             return userId;
         }
 
+        /**
+         * Gets the requested store name.
+         *
+         * @return store name
+         */
         public String getStoreName() {
             return storeName;
         }
 
+        /**
+         * Gets the application reason.
+         *
+         * @return reason, or null
+         */
         public String getReason() {
             return reason;
         }
     }
 
-    /** Loads pending applications, oldest first. */
+    /**
+     * Loads pending applications, oldest first.
+     *
+     * @return pending applications
+     * @throws SQLException when the query fails
+     */
     public List<PendingApplication> findPending() throws SQLException {
         String sql = "SELECT application_id, user_id, store_name, reason "
                 + "FROM seller_applications "
