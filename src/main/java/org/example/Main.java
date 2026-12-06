@@ -41,7 +41,7 @@ public class Main {
                     case 1:
 
                         String username = input.readLine("Username: ");
-                        String password = input.readLine("Password: ");
+                        String password = input.readPassword("Password: ");
 
                         User user = auth.login(username, password);
 
@@ -62,8 +62,8 @@ public class Main {
 
                     case 2:
 
-                        String newUsername = input.readLine("Username: ");
-                        String newPassword = input.readLine("Password: ");
+                        String newUsername = input.readString("Username: ");
+                        String newPassword = input.readNewPassword();
 
                         String name = input.readString("Name: ");
                         String surname = input.readString("Surname: ");

@@ -128,10 +128,12 @@ public class AccountSettings {
             throw new IllegalArgumentException("User not found.");
         }
 
-        String password = input.readString("New password: ");
-        if (password.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72) {
-            throw new IllegalArgumentException("Password is too long.");
+        String current = input.readPassword("Current password: ");
+        if (!PasswordHasher.verify(current, data.getPasswordHash())) {
+            throw new IllegalArgumentException("Current password is wrong.");
         }
+
+        String password = input.readNewPassword();
 
         String oldHash = data.getPasswordHash();
         String newHash = PasswordHasher.hash(password);

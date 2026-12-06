@@ -1,5 +1,6 @@
 package org.example;
 
+import java.io.Console;
 import java.util.Scanner;
 
 /**
@@ -68,11 +69,12 @@ public class InputHelper {
         while (true) {
             String email = readString(message);
 
-            if (email.matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")) {
+            if (InputValidator.isValidEmail(email)) {
                 return email;
             }
 
-            System.out.println("Invalid email address.");
+            System.out.println(ConsoleColors.RED + "Invalid email address. "
+                    + InputValidator.EMAIL_RULES + ConsoleColors.RESET);
         }
     }
 
@@ -108,6 +110,79 @@ public class InputHelper {
         System.out.print(message);
         String input = nextLine();
         return input.isEmpty() ? null : input;
+    }
+
+    /**
+     * Reads a password without showing it on the screen.
+     * In a real terminal (cmd, PowerShell, Linux terminal) the typed
+     * characters are hidden. Some IDE consoles have no real terminal;
+     * there the input is read normally.
+     *
+     * @param message prompt displayed to the user
+     * @return the entered password
+     * @throws InputCancelledException if the user types the exit command
+     */
+    public String readPassword(String message) {
+        Console console = System.console();
+
+        if (console != null) {
+            char[] chars = console.readPassword("%s", message);
+
+            if (chars == null) {
+                throw new InputCancelledException();
+            }
+
+            String password = new String(chars);
+            java.util.Arrays.fill(chars, ' ');
+
+            if (password.trim().equalsIgnoreCase(EXIT_COMMAND)) {
+                throw new InputCancelledException();
+            }
+
+            return password;
+        }
+
+        System.out.print(message);
+        String line = scanner.nextLine();
+
+        if (line.trim().equalsIgnoreCase(EXIT_COMMAND)) {
+            throw new InputCancelledException();
+        }
+
+        return line;
+    }
+
+    /**
+     * Reads a new password, shows the rules and asks for it twice.
+     * Repeats until a valid password is entered twice the same way.
+     *
+     * @return the new password
+     * @throws InputCancelledException if the user types the exit command
+     */
+    public String readNewPassword() {
+        System.out.println(ConsoleColors.YELLOW + InputValidator.PASSWORD_RULES
+                + ConsoleColors.RESET);
+
+        while (true) {
+            String password = readPassword("Password: ");
+            String error = InputValidator.checkPassword(password);
+
+            if (error != null) {
+                System.out.println(ConsoleColors.RED + error
+                        + ConsoleColors.RESET);
+                continue;
+            }
+
+            String again = readPassword("Repeat password: ");
+
+            if (!password.equals(again)) {
+                System.out.println(ConsoleColors.RED
+                        + "Passwords do not match." + ConsoleColors.RESET);
+                continue;
+            }
+
+            return password;
+        }
     }
 
     /**

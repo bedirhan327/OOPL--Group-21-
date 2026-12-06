@@ -76,13 +76,11 @@ public class AuthService {
             throw new IllegalArgumentException("Fields cannot be empty.");
         }
 
-        if (!email.matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")) {
+        if (!InputValidator.isValidEmail(email)) {
             throw new IllegalArgumentException("Invalid email address.");
         }
 
-        if (password.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72) {
-            throw new IllegalArgumentException("Password is too long.");
-        }
+        InputValidator.requireValidPassword(password);
 
         String hash = PasswordHasher.hash(password);
 

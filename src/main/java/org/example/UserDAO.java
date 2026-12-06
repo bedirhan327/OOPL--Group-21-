@@ -111,7 +111,7 @@ public class UserDAO {
         }
 
         if (field.equals("email")
-                && !newValue.matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")) {
+                && !InputValidator.isValidEmail(newValue)) {
             throw new IllegalArgumentException("Invalid email address.");
         }
 
