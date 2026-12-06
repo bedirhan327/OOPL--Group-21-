@@ -30,20 +30,18 @@ public class Main {
             System.out.println("1. Login");
             System.out.println("2. Register");
             System.out.println("0. Exit");
-
-            int choice = input.readInt("Your choice: ");
+            InputHelper.printExitHint();
 
             try {
+
+                int choice = input.readInt("Your choice: ");
 
                 switch (choice) {
 
                     case 1:
 
-                        System.out.print("Username: ");
-                        String username = scanner.nextLine();
-
-                        System.out.print("Password: ");
-                        String password = scanner.nextLine();
+                        String username = input.readLine("Username: ");
+                        String password = input.readLine("Password: ");
 
                         User user = auth.login(username, password);
 
@@ -64,11 +62,8 @@ public class Main {
 
                     case 2:
 
-                        System.out.print("Username: ");
-                        String newUsername = scanner.nextLine();
-
-                        System.out.print("Password: ");
-                        String newPassword = scanner.nextLine();
+                        String newUsername = input.readLine("Username: ");
+                        String newPassword = input.readLine("Password: ");
 
                         String name = input.readString("Name: ");
                         String surname = input.readString("Surname: ");
@@ -94,6 +89,10 @@ public class Main {
                                 + "Invalid choice."
                                 + ConsoleColors.RESET);
                 }
+
+            } catch (InputCancelledException e) {
+
+                InputHelper.printCancelled();
 
             } catch (SQLIntegrityConstraintViolationException e) {
 

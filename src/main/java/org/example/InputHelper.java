@@ -7,6 +7,9 @@ import java.util.Scanner;
  */
 public class InputHelper {
 
+    /** Command that cancels the current operation at any prompt. */
+    public static final String EXIT_COMMAND = "/exit";
+
     private final Scanner scanner;
 
     /**
@@ -27,7 +30,7 @@ public class InputHelper {
     public String readString(String message) {
         while (true) {
             System.out.print(message);
-            String input = scanner.nextLine().trim();
+            String input = nextLine();
 
             if (!input.isEmpty()) {
                 return input;
@@ -48,7 +51,7 @@ public class InputHelper {
             System.out.print(message);
 
             try {
-                return Integer.parseInt(scanner.nextLine().trim());
+                return Integer.parseInt(nextLine());
             } catch (NumberFormatException e) {
                 System.out.println("Please enter a valid integer.");
             }
@@ -103,7 +106,64 @@ public class InputHelper {
      */
     public String readOptionalString(String message) {
         System.out.print(message);
-        String input = scanner.nextLine().trim();
+        String input = nextLine();
         return input.isEmpty() ? null : input;
+    }
+
+    /**
+     * Shows a message and reads one line as it is (may be empty).
+     *
+     * @param message prompt displayed to the user
+     * @return the trimmed input
+     * @throws InputCancelledException if the user types the exit command
+     */
+    public String readLine(String message) {
+        System.out.print(message);
+        return nextLine();
+    }
+
+    /**
+     * Reads the next line and checks it for the exit command.
+     *
+     * @return the trimmed input
+     * @throws InputCancelledException if the user types the exit command
+     */
+    private String nextLine() {
+        return checkExit(scanner.nextLine());
+    }
+
+    /**
+     * Checks a line that was read directly from a Scanner.
+     *
+     * @param line the line the user entered
+     * @return the trimmed line
+     * @throws InputCancelledException if the line is the exit command
+     */
+    public static String checkExit(String line) {
+        String trimmed = line.trim();
+
+        if (trimmed.equalsIgnoreCase(EXIT_COMMAND)) {
+            throw new InputCancelledException();
+        }
+
+        return trimmed;
+    }
+
+    /**
+     * Prints the hint that explains the exit command.
+     */
+    public static void printExitHint() {
+        System.out.println(ConsoleColors.YELLOW + "(Type " + EXIT_COMMAND
+                + " at any prompt to cancel and return to this menu)"
+                + ConsoleColors.RESET);
+    }
+
+    /**
+     * Prints the message shown after an operation is cancelled.
+     */
+    public static void printCancelled() {
+        System.out.println(ConsoleColors.YELLOW
+                + "Operation cancelled. Returning to the menu."
+                + ConsoleColors.RESET);
     }
 }

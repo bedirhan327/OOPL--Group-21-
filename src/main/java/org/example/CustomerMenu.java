@@ -38,25 +38,30 @@ public class CustomerMenu {
                     + "\n=== CUSTOMER MENU ===" + ConsoleColors.RESET);
             System.out.println("Welcome, " + user.getName()
                     + " " + user.getSurname());
+            InputHelper.printExitHint();
 
             operations.printOptions();
             System.out.println("8. Apply to become a seller");
             System.out.println("0. Logout");
 
-            int choice = input.readInt("Your choice: ");
+            try {
+                int choice = input.readInt("Your choice: ");
 
-            if (choice == 0) {
-                return;
-            }
+                if (choice == 0) {
+                    return;
+                }
 
-            if (operations.handle(choice)) {
-                continue;
-            }
+                if (operations.handle(choice)) {
+                    continue;
+                }
 
-            if (choice == 8) {
-                applyForSeller();
-            } else {
-                System.out.println("Invalid choice.");
+                if (choice == 8) {
+                    applyForSeller();
+                } else {
+                    System.out.println("Invalid choice.");
+                }
+            } catch (InputCancelledException e) {
+                InputHelper.printCancelled();
             }
         }
     }

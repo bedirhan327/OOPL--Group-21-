@@ -29,7 +29,7 @@ public class ProductMenu {
             System.out.println("0. Back");
 
             System.out.print("Your choice: ");
-            String choice = scanner.nextLine().trim();
+            String choice = InputHelper.checkExit(scanner.nextLine());
 
             try {
                 switch (choice) {
@@ -39,7 +39,7 @@ public class ProductMenu {
 
                     case "2":
                         System.out.print("Product name: ");
-                        String keyword = scanner.nextLine();
+                        String keyword = InputHelper.checkExit(scanner.nextLine());
                         displayProducts(
                                 dao.searchProducts(keyword, "name", true));
                         break;
@@ -75,7 +75,7 @@ public class ProductMenu {
         System.out.println("4. Stock");
 
         System.out.print("Sort by: ");
-        String choice = scanner.nextLine().trim();
+        String choice = InputHelper.checkExit(scanner.nextLine());
 
         String sortBy = switch (choice) {
             case "1" -> "name";
@@ -94,7 +94,7 @@ public class ProductMenu {
         System.out.println("2. Descending");
 
         System.out.print("Your choice: ");
-        String direction = scanner.nextLine().trim();
+        String direction = InputHelper.checkExit(scanner.nextLine());
 
         if (!direction.equals("1") && !direction.equals("2")) {
             System.out.println("Invalid choice.");

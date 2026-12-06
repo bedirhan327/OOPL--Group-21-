@@ -39,6 +39,7 @@ public class AdminMenu {
                     + "\n=== ADMIN MENU ===" + ConsoleColors.RESET);
             System.out.println("Welcome, " + user.getName()
                     + " " + user.getSurname());
+            InputHelper.printExitHint();
 
             operations.printOptions();
             System.out.println("8. Seller applications");
@@ -47,22 +48,26 @@ public class AdminMenu {
             System.out.println("11. System statistics");
             System.out.println("0. Logout");
 
-            int choice = input.readInt("Your choice: ");
+            try {
+                int choice = input.readInt("Your choice: ");
 
-            if (choice == 0) {
-                return;
-            }
+                if (choice == 0) {
+                    return;
+                }
 
-            if (operations.handle(choice)) {
-                continue;
-            }
+                if (operations.handle(choice)) {
+                    continue;
+                }
 
-            switch (choice) {
-                case 8 -> reviewSellerApplications();
-                case 9 -> listUsers();
-                case 10 -> listProducts();
-                case 11 -> showStatistics();
-                default -> System.out.println("Invalid choice.");
+                switch (choice) {
+                    case 8 -> reviewSellerApplications();
+                    case 9 -> listUsers();
+                    case 10 -> listProducts();
+                    case 11 -> showStatistics();
+                    default -> System.out.println("Invalid choice.");
+                }
+            } catch (InputCancelledException e) {
+                InputHelper.printCancelled();
             }
         }
     }

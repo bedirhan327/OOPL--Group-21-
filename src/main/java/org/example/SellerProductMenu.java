@@ -38,7 +38,7 @@ public class SellerProductMenu {
                 return;
             }
 
-            String choice = scanner.nextLine().trim();
+            String choice = InputHelper.checkExit(scanner.nextLine());
 
             try {
                 switch (choice) {
@@ -88,7 +88,7 @@ public class SellerProductMenu {
      */
     private String read(Scanner scanner, String message) {
         System.out.print(message);
-        return scanner.nextLine().trim();
+        return InputHelper.checkExit(scanner.nextLine());
     }
 
     /**

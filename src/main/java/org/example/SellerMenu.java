@@ -41,6 +41,7 @@ public class SellerMenu {
                     + "\n=== SELLER MENU ===" + ConsoleColors.RESET);
             System.out.println("Welcome, " + user.getName()
                     + " " + user.getSurname());
+            InputHelper.printExitHint();
 
             operations.printOptions();
             System.out.println("8. Manage my products");
@@ -48,21 +49,25 @@ public class SellerMenu {
             System.out.println("10. Sales statistics");
             System.out.println("0. Logout");
 
-            int choice = input.readInt("Your choice: ");
+            try {
+                int choice = input.readInt("Your choice: ");
 
-            if (choice == 0) {
-                return;
-            }
+                if (choice == 0) {
+                    return;
+                }
 
-            if (operations.handle(choice)) {
-                continue;
-            }
+                if (operations.handle(choice)) {
+                    continue;
+                }
 
-            switch (choice) {
-                case 8 -> productMenu.show(scanner, user.getId());
-                case 9 -> sales.showSalesHistory(user.getId());
-                case 10 -> sales.showStatistics(user.getId());
-                default -> System.out.println("Invalid choice.");
+                switch (choice) {
+                    case 8 -> productMenu.show(scanner, user.getId());
+                    case 9 -> sales.showSalesHistory(user.getId());
+                    case 10 -> sales.showStatistics(user.getId());
+                    default -> System.out.println("Invalid choice.");
+                }
+            } catch (InputCancelledException e) {
+                InputHelper.printCancelled();
             }
         }
     }

@@ -46,7 +46,7 @@ public class RatingMenu {
                     + RatingDAO.MAX_SCORE + "): ");
 
             System.out.print("Comment (optional, press Enter to skip): ");
-            String comment = scanner.nextLine().trim();
+            String comment = InputHelper.checkExit(scanner.nextLine());
 
             ratingDAO.addRating(user.getId(), productId, score, comment);
 
